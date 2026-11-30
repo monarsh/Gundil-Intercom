@@ -1,4 +1,4 @@
-# Handoff: Gundil Intercom (repo monarsh/Gundil-Intercom, old name p2p-intercom)
+# Handover: Gundil Intercom (repo monarsh/Gundil-Intercom, old name p2p-intercom)
 
 ## Project
 - Peer-to-peer two-way audio (and video) intercom. Platforms: Android, iOS, Windows, macOS, Linux, Raspberry Pi and Orange Pi.
@@ -14,16 +14,16 @@
 - Release notes: `.github/release/notes.md` and `.github/release/changelog/vX.Y.Z.md`.
 
 ## State
-- Released and verified: 1.12.0 to 1.12.3.
-- **1.12.4 is committed on `main` (e3c3f8d) but NOT released.** It adds:
+- Released and verified: 1.12.0 to 1.12.4.
+- **1.12.4 is released** (2026-11-30, run 46408627958, 63 files, same file names as 1.12.3). It adds:
   - Export peers and Export cameras as two separate files;
   - update server **Versions → Automatic**: it adds the newest release, keeps copies for all platforms, and removes older versions except pinned and policy versions.
-- Version files: `pubspec.yaml` 1.12.4+35, `packages/intercom_core/pubspec.yaml`, `version.dart`, and the `pubspec.lock` entry.
+- Version files for the next release: `pubspec.yaml` (now 1.12.4+35), `packages/intercom_core/pubspec.yaml`, `version.dart`, and the `pubspec.lock` entry.
 - The secret `GUNDIL_UPDATE_SERVER` is set in the repo.
+- Tools on the dev machine: `gh` 2.46.0 (Debian package) is unpacked in `~/.local/bin` and is signed in. Use it to start runs: `gh workflow run build.yml --ref main -f release=vX.Y.Z`.
 
 ## To do
-1. Release 1.12.4: Actions → build → Run workflow on `main` with `release` = `v1.12.4`. Then check that the run is green and the release has its files.
-2. Delete the branch `claude/p2p-tcp-intercom-b3zs4i` (the old session could not: 403). Keep only `main`.
+1. Delete the branch `claude/p2p-tcp-intercom-b3zs4i` (the old session could not: 403). Keep only `main`.
 
 ## Rules
 - Ask before any build or release. The user may want a test build (`-test.N`) first, for a physical test.
