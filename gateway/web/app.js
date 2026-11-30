@@ -314,11 +314,64 @@ async function savePolicy(ev) {
 
 // ------------------------------------------------------------ versions
 
+// ------------------------------------------------- automatic versions
+
+let autoTimer = null;
+
+async function loadAuto(background) {
+  const a = await api('GET', 'auto', undefined, { background });
+  const f = $('#f-auto');
+  if (!background) {
+    f.enabled.checked = a.settings.enabled;
+    f.keepCopies.checked = a.settings.keepCopies;
+    f.keepOnlyLatest.checked = a.settings.keepOnlyLatest;
+  }
+  const st = a.status;
+  const when = st.lastCheck && !st.lastCheck.startsWith('0001') ? new Date(st.lastCheck).toLocaleString() : null;
+  $('#auto-status').textContent = st.busy ? 'Working… (adding the newest release or copying its files)'
+    : when ? `Last check ${when}: ${st.result}` : (a.settings.enabled ? 'Not checked yet.' : 'Off.');
+  $('#auto-run').disabled = st.busy || !a.settings.enabled;
+  clearTimeout(autoTimer);
+  if (st.busy && tab === 'versions') {
+    autoTimer = setTimeout(async () => {
+      const next = await loadAuto(true).catch(() => null);
+      if (next && !next.status.busy) loadVersions().catch(() => {}); // Done: show the new list.
+    }, 3000);
+  }
+  return a;
+}
+
+async function saveAuto(ev) {
+  ev.preventDefault();
+  const f = ev.target;
+  const a = { enabled: f.enabled.checked, keepCopies: f.keepCopies.checked, keepOnlyLatest: f.keepOnlyLatest.checked };
+  if (a.enabled && a.keepOnlyLatest &&
+      !confirm('Older versions and their files will be removed after the newest is added (except versions a device is pinned to or the policy names). Continue?')) return;
+  try {
+    await api('POST', 'auto', a);
+    toast(a.enabled ? 'Saved. Checking GitHub now…' : 'Saved.');
+    setTimeout(() => loadAuto().catch(() => {}), 800);
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+async function runAuto() {
+  try {
+    await api('POST', 'auto/run');
+    toast('Checking GitHub…');
+    setTimeout(() => loadAuto().catch(() => {}), 800);
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
 async function loadVersions() {
   const v = await api('GET', 'versions');
   versions = v.versions;
   renderJob(v.job);
   renderVersions();
+  await loadAuto();
   const st = await api('GET', 'status', undefined, { background: true });
   $('#gh-repo').textContent = `Releases of github.com/${st.repo}.`;
   if (v.job && v.job.running) poll(async () => {
@@ -676,6 +729,8 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#dev-filter').addEventListener('input', renderDevices);
   $('#f-policy').addEventListener('submit', savePolicy);
   $('#gh-load').addEventListener('click', loadGithub);
+  $('#f-auto').addEventListener('submit', saveAuto);
+  $('#auto-run').addEventListener('click', runAuto);
   $('#f-upload').addEventListener('submit', upload);
   $('#copy-code').addEventListener('click', async () => {
     if (await copyText($('#code').textContent)) toast('Copied');

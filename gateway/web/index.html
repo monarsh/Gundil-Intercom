@@ -71,6 +71,15 @@
   <section id="v-versions" hidden>
     <div class="bar"><h2>Versions</h2></div>
     <div id="job" class="card notice" hidden></div>
+    <form id="f-auto" class="card">
+      <h3>Automatic</h3>
+      <label class="check"><input type="checkbox" name="enabled"> Add each new release from GitHub by itself</label>
+      <label class="check"><input type="checkbox" name="keepCopies"> Keep copies of every platform's files on this server</label>
+      <label class="check"><input type="checkbox" name="keepOnlyLatest"> Keep only the newest version (remove older ones and their files)</label>
+      <p class="muted small">Checks GitHub a minute after the server starts and every 6 hours. Copies of every platform take about 1 GB per version: check the free space of the data folder. Older versions are removed only after the new one's copies are complete, and a version that a device is pinned to or the policy names is kept.</p>
+      <p class="muted small" id="auto-status"></p>
+      <div class="row"><button class="primary" type="submit">Save</button><button type="button" id="auto-run">Check now</button></div>
+    </form>
     <div class="cols">
       <div class="card">
         <h3>Add from GitHub</h3>

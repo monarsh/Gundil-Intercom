@@ -81,6 +81,7 @@ type store struct {
 	devices  map[string]*device
 	policy   map[string]familyPolicy
 	versions []*versionEntry
+	auto     autoSettings
 
 	devicesDirty bool
 }
@@ -107,6 +108,7 @@ func openStore(dir string) (*store, error) {
 		s.devices[d.ID] = d
 	}
 	readJSON(s.path("policy.json"), &s.policy)
+	readJSON(s.path("auto.json"), &s.auto)
 	readJSON(s.path("versions.json"), &s.versions)
 	s.sortVersions()
 	go func() { // Device check-ins are saved at most every 30 s (flash).

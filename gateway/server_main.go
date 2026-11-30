@@ -157,6 +157,7 @@ func serve(cfgPath string) {
 		go srv.run()
 		go backfillSignatures(st, cfg.Repo)
 		go web.self.runChecks()
+		go web.auto.run()
 	}
 	hs := &http.Server{Handler: web.handler(), ReadHeaderTimeout: 10 * time.Second}
 	exitOn(hs.Serve(ln))

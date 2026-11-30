@@ -421,6 +421,14 @@ admin page (TCP 8780).
   folder), which must be changed at the first sign-in before anything else.
   The page **signs out after 30 minutes without activity**; 5 wrong passwords
   lock the sign-in for 5 minutes.
+- **Automatic versions** (Versions tab → **Automatic**): *Add each new
+  release from GitHub by itself* (checked a minute after start and every 6
+  hours, or **Check now**), *Keep copies of every platform's files on this
+  server* (about 1 GB per version: mind the data folder's free space), and
+  *Keep only the newest version*, which removes older versions and their
+  files once the new one's copies are complete. A version a device is
+  pinned to, or that the policy names, is kept, so those devices still have
+  something to install; if a copy fails, nothing is removed.
 - **Move the server** to another machine with the **same server code**:
   the code is the public half of the server key, and the apps trust only
   the server holding the key, so the key moves. Old server: **Server tab →

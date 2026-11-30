@@ -37,13 +37,16 @@ type webServer struct {
 	log  *logRing
 	job  importJob
 	self *selfUpdater
+	auto *autoImporter
 	// afterKeyImport restarts the server with an imported key (tests replace it).
 	afterKeyImport func()
 }
 
 func newWebServer(cfg *serverConfig, st *store, srv *updateServer, lr *logRing) *webServer {
-	return &webServer{portal: newPortal(st, cfg.ScryptN, "gundil_server_session"), cfg: cfg, st: st, srv: srv, log: lr,
+	w := &webServer{portal: newPortal(st, cfg.ScryptN, "gundil_server_session"), cfg: cfg, st: st, srv: srv, log: lr,
 		self: newSelfUpdater(cfg.Repo, cfg.WebDir), afterKeyImport: restartForUpdate}
+	w.auto = newAutoImporter(st, cfg.Repo, &w.job)
+	return w
 }
 
 // ---------------------------------------------------------------- routes
@@ -67,6 +70,9 @@ func (w *webServer) handler() http.Handler {
 	m.HandleFunc("GET /api/log", w.auth(false, w.apiLog))
 	m.HandleFunc("POST /api/server-key/export", w.auth(false, w.apiKeyExport))
 	m.HandleFunc("POST /api/server-key/import", w.auth(false, w.apiKeyImport))
+	m.HandleFunc("GET /api/auto", w.auth(false, w.apiAuto))
+	m.HandleFunc("POST /api/auto", w.auth(false, w.apiAutoSet))
+	m.HandleFunc("POST /api/auto/run", w.auth(false, w.apiAutoRun))
 	m.HandleFunc("GET /api/self-update", w.auth(false, w.apiSelfUpdate))
 	m.HandleFunc("POST /api/self-update/check", w.auth(false, w.apiSelfUpdateCheck))
 	m.HandleFunc("POST /api/self-update/install", w.auth(false, w.apiSelfUpdateInstall))
@@ -383,4 +389,35 @@ func (w *webServer) apiSelfUpdateInstall(rw http.ResponseWriter, r *http.Request
 func mustExe(u *selfUpdater) string {
 	exe, _ := u.exe()
 	return exe
+}
+
+// Versions tab → Automatic (server_auto.go).
+func (w *webServer) apiAuto(rw http.ResponseWriter, r *http.Request) {
+	writeJSONResp(rw, 200, map[string]any{"settings": w.st.autoSettings(), "status": w.auto.status()})
+}
+
+func (w *webServer) apiAutoSet(rw http.ResponseWriter, r *http.Request) {
+	var a autoSettings
+	if readBody(r, &a) != nil {
+		fail(rw, 400, "bad request")
+		return
+	}
+	if err := w.st.setAutoSettings(a); err != nil {
+		fail(rw, 500, err.Error())
+		return
+	}
+	log.Printf("web: automatic versions %v (copies %v, only the newest %v) from %s", a.Enabled, a.KeepCopies, a.KeepOnlyLatest, clientIP(r))
+	if a.Enabled {
+		w.auto.Kick()
+	}
+	writeJSONResp(rw, 200, map[string]any{"ok": true})
+}
+
+func (w *webServer) apiAutoRun(rw http.ResponseWriter, r *http.Request) {
+	if !w.st.autoSettings().Enabled {
+		fail(rw, 409, "Turn on automatic versions first.")
+		return
+	}
+	w.auto.Kick()
+	writeJSONResp(rw, 202, map[string]any{"ok": true})
 }

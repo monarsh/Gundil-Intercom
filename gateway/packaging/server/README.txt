@@ -40,6 +40,10 @@ Then
    Each shows "signed" or "not signed": apps built with the release key
    install only signed releases. Uploading files by hand? Upload the
    release's SHA256SUMS.txt and SHA256SUMS.txt.sig with them.
+   Or let it happen by itself: Versions tab > Automatic > add each new
+   release, keep copies of every platform's files here (about 1 GB per
+   version), keep only the newest (older versions and their files are
+   removed; pinned or policy-named versions stay).
 3. Policy tab: pick the version per kind of device and Off / Ask /
    Install automatically (not set: the newest version, Ask). Devices tab:
    pin one device to a version.

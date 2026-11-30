@@ -254,9 +254,16 @@ func importRelease(st *store, repo, tag string, keep map[string]bool, job *impor
 	log.Printf("imported %s from GitHub: %d files, %s", tag, len(files), signatureNote(sumsText, sig))
 	var todo []versionFile
 	for _, f := range files {
-		if keep[familyOf(f.Package)] {
-			todo = append(todo, f)
+		if !keep[familyOf(f.Package)] {
+			continue
 		}
+		// Already kept here (the same file): no need to download it again.
+		if p, have := st.localFile(f.Name); have != nil && have.SHA256 == f.SHA256 && fileExists(p) {
+			f.Local = true
+			st.addFiles(version, "github", "", []versionFile{f})
+			continue
+		}
+		todo = append(todo, f)
 	}
 	if len(todo) > 0 {
 		job.start(version, len(todo))
