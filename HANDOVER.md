@@ -23,7 +23,7 @@
 - Tools on the dev machine: `gh` 2.46.0 (Debian package) is unpacked in `~/.local/bin` and is signed in. Use it to start runs: `gh workflow run build.yml --ref main -f release=vX.Y.Z`.
 
 ## To do
-1. Delete the branch `claude/p2p-tcp-intercom-b3zs4i` (the old session could not: 403). Keep only `main`.
+- Nothing open. The repo has only the branch `main`.
 
 ## Rules
 - Ask before any build or release. The user may want a test build (`-test.N`) first, for a physical test.
