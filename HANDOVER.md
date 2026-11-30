@@ -14,16 +14,19 @@
 - Release notes: `.github/release/notes.md` and `.github/release/changelog/vX.Y.Z.md`.
 
 ## State
-- Released and verified: 1.12.0 to 1.12.4.
-- **1.12.4 is released** (2026-11-30, run 46408627958, 63 files, same file names as 1.12.3). It adds:
-  - Export peers and Export cameras as two separate files;
-  - update server **Versions → Automatic**: it adds the newest release, keeps copies for all platforms, and removes older versions except pinned and policy versions.
-- Version files for the next release: `pubspec.yaml` (now 1.12.4+35), `packages/intercom_core/pubspec.yaml`, `version.dart`, and the `pubspec.lock` entry.
+- Released and verified: 1.12.0 to 1.12.5.
+- **1.12.5 is released** (2026-11-30, run 46445699183, 63 files, same file names as 1.12.4). It adds:
+  - STUN retry: when no STUN server answers, the app, gateway and update server ask again on a new UDP socket (`internet_service.dart`, `gateway/mux_holder.go`);
+  - the debug log tells why each STUN server failed: name lookup, packets not sent, or no answer.
+- 1.12.4 added: Export peers and Export cameras as two files; update server **Versions → Automatic**.
+- Version files for the next release: `pubspec.yaml` (now 1.12.5+36), `packages/intercom_core/pubspec.yaml`, `version.dart`, and the `pubspec.lock` entry. Changelog: `.github/release/changelog/vX.Y.Z.md`.
 - The secret `GUNDIL_UPDATE_SERVER` is set in the repo.
-- Tools on the dev machine: `gh` 2.46.0 (Debian package) is unpacked in `~/.local/bin` and is signed in. Use it to start runs: `gh workflow run build.yml --ref main -f release=vX.Y.Z`.
+- Tools on the dev machine: `gh` 2.46.0 (Debian package) is unpacked in `~/.local/bin` and is signed in. Use it to start runs: `gh workflow run build.yml --ref main -f release=vX.Y.Z`. No Dart or Go here: tests run in CI.
+- CI can fail without a code error: no macOS runner ("not acquired by Runner"), or `fvp` "Failed to download" on Windows. Run `gh run rerun <id> --failed`.
 
 ## To do
-- Nothing open. The repo has only the branch `main`.
+1. Test 1.12.5 on the Android phone on mobile data: ⋮ More → Check network. Before, it showed "NAT: unknown (no STUN server answered)".
+2. If STUN still fails, read the phone's debug log (`net` and `STUN` lines) to find the cause.
 
 ## Rules
 - Ask before any build or release. The user may want a test build (`-test.N`) first, for a physical test.
