@@ -172,12 +172,26 @@ class InternetService {
     if (!fresh && c != null && DateTime.now().difference(c.$1).inSeconds < 60) {
       return (c.$2, c.$3);
     }
-    final mux = await _currentMux();
+    var mux = await _currentMux();
     if (mux == null) return (null, NatType.unknown);
-    final (r, nat) = await mux.stun.check(
+    var (r, nat) = await mux.stun.check(
       servers: stunServers,
       localAddresses: await _localIPv4(),
     );
+    if (r == null && !_stopped && stunServers.isNotEmpty) {
+      // No server answered. The socket can be broken without an error
+      // (a network change the app did not notice, the system dropped its
+      // route): try once more on a new socket.
+      _log('STUN: no server answered: trying again on a new UDP socket');
+      final fresh = await _rebind();
+      if (fresh != null && fresh != mux) {
+        mux = fresh;
+        (r, nat) = await mux.stun.check(
+          servers: stunServers,
+          localAddresses: await _localIPv4(),
+        );
+      }
+    }
     _stunCache = (DateTime.now(), r, nat);
     _log('STUN: public address ${r ?? 'unknown'}, NAT ${nat.name}');
     return (r, nat);

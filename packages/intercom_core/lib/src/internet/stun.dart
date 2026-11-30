@@ -7,6 +7,8 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import '../debug_log.dart';
+
 /// Public STUN servers (no account needed).
 const List<(String, int)> defaultStunServers = [
   ('stun.l.google.com', 19302),
@@ -125,28 +127,48 @@ class StunClient {
         host,
         type: InternetAddressType.IPv4,
       )).toList();
-    } catch (_) {
+    } catch (e) {
+      debugLog('net', 'STUN $host: name lookup failed ($e)');
       return null;
     }
-    if (addrs.isEmpty) return null;
+    if (addrs.isEmpty) {
+      debugLog('net', 'STUN $host: name lookup gave no IPv4 address');
+      return null;
+    }
     final id = Uint8List.fromList(List.generate(12, (_) => _rng.nextInt(256)));
     final c = Completer<StunResult>();
     _pending[_key(id)] = c;
     final req = stunRequest(id);
     final end = DateTime.now().add(timeout);
     var wait = const Duration(milliseconds: 250);
+    var sent = 0, failed = 0;
+    String? error;
     try {
       while (!c.isCompleted && DateTime.now().isBefore(end)) {
         try {
-          socket.send(req, addrs.first, port);
-        } catch (_) {}
+          // 0 bytes: the system did not send it (no route, socket broken).
+          if (socket.send(req, addrs.first, port) > 0) {
+            sent++;
+          } else {
+            failed++;
+          }
+        } catch (e) {
+          failed++;
+          error = '$e';
+        }
         try {
           return await c.future.timeout(wait);
         } on TimeoutException {
           wait *= 2;
         }
       }
-      return c.isCompleted ? await c.future : null;
+      if (c.isCompleted) return await c.future;
+      debugLog(
+        'net',
+        'STUN $host (${addrs.first.address}:$port): no answer '
+            '($sent sent, $failed not sent${error == null ? '' : ': $error'})',
+      );
+      return null;
     } finally {
       _pending.remove(_key(id));
     }

@@ -36,7 +36,7 @@ type gateway struct {
 	priv    *btcec.PrivateKey
 	keys    rendezvousKeys
 	secret  []byte
-	mux     *udpMux
+	mux     *muxHolder
 	nostr   *nostrClient
 	share   bool
 	anyHost bool // Tests: tunnels to any address.
@@ -60,7 +60,7 @@ func newGateway(cfg *config, st *state, scryptN int) (*gateway, error) {
 		return nil, fmt.Errorf("bad nostr key in the state file")
 	}
 	priv, _ := btcec.PrivKeyFromBytes(kb)
-	mux, err := newUDPMux()
+	mux, err := newMuxHolder()
 	if err != nil {
 		return nil, err
 	}
@@ -145,7 +145,7 @@ func (g *gateway) stun(fresh bool) (*net.UDPAddr, string) {
 	if !fresh && time.Since(g.stunAt) < time.Minute {
 		return g.public, g.nat
 	}
-	g.public, g.nat = g.mux.stun.check(g.cfg.Stun)
+	g.public, g.nat = g.mux.stunCheck(g.cfg.Stun)
 	g.stunAt = time.Now()
 	log.Printf("STUN: public address %v, NAT %s", g.public, g.nat)
 	return g.public, g.nat

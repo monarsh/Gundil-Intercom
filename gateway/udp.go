@@ -56,8 +56,16 @@ func newUDPMux() (*udpMux, error) {
 
 func (m *udpMux) port() int { return m.conn.LocalAddr().(*net.UDPAddr).Port }
 
-func (m *udpMux) send(b []byte, to *net.UDPAddr) {
-	m.conn.WriteToUDP(b, to)
+func (m *udpMux) send(b []byte, to *net.UDPAddr) error {
+	_, err := m.conn.WriteToUDP(b, to)
+	return err
+}
+
+// idle: no link and no punch uses the socket (safe to close).
+func (m *udpMux) idle() bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return len(m.links) == 0 && len(m.punches) == 0
 }
 
 func header(kind byte, connID uint32, extra int) []byte {

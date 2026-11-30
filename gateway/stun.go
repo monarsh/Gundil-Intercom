@@ -3,6 +3,7 @@ package main
 import (
 	"crypto/rand"
 	"encoding/binary"
+	"log"
 	"net"
 	"sync"
 	"time"
@@ -21,12 +22,12 @@ func isStun(p []byte) bool {
 }
 
 type stunClient struct {
-	send    func(b []byte, to *net.UDPAddr)
+	send    func(b []byte, to *net.UDPAddr) error
 	mu      sync.Mutex
 	pending map[[12]byte]chan *net.UDPAddr
 }
 
-func newStunClient(send func([]byte, *net.UDPAddr)) *stunClient {
+func newStunClient(send func([]byte, *net.UDPAddr) error) *stunClient {
 	return &stunClient{send: send, pending: map[[12]byte]chan *net.UDPAddr{}}
 }
 
@@ -76,6 +77,7 @@ func (s *stunClient) handle(p []byte) bool {
 func (s *stunClient) query(server string, timeout time.Duration) *net.UDPAddr {
 	addr, err := net.ResolveUDPAddr("udp4", server)
 	if err != nil {
+		log.Printf("STUN %s: name lookup failed (%v)", server, err)
 		return nil
 	}
 	var id [12]byte
@@ -95,8 +97,15 @@ func (s *stunClient) query(server string, timeout time.Duration) *net.UDPAddr {
 	copy(req[8:], id[:])
 	deadline := time.Now().Add(timeout)
 	wait := 250 * time.Millisecond
+	sent, failed := 0, 0
+	var sendErr error
 	for time.Now().Before(deadline) {
-		s.send(req, addr)
+		if err := s.send(req, addr); err != nil {
+			failed++
+			sendErr = err
+		} else {
+			sent++
+		}
 		select {
 		case r := <-ch:
 			return r
@@ -104,6 +113,11 @@ func (s *stunClient) query(server string, timeout time.Duration) *net.UDPAddr {
 			wait *= 2
 		}
 	}
+	why := ""
+	if sendErr != nil {
+		why = ": " + sendErr.Error()
+	}
+	log.Printf("STUN %s (%s): no answer (%d sent, %d not sent%s)", server, addr, sent, failed, why)
 	return nil
 }
 

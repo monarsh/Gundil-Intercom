@@ -64,6 +64,15 @@ void main() {
       final check = await node.checkInternet();
       expect(check!.nat, NatType.cone);
       expect(svc.muxForTest, isNot(second));
+
+      // The socket stopped working without an error (no answers): the
+      // check tries again on a new socket.
+      final third = svc.muxForTest!;
+      stun.ignorePorts.add(third.port);
+      final again = await node.checkInternet();
+      expect(again!.nat, NatType.cone);
+      expect(svc.muxForTest, isNot(third));
+      expect(third.dead, isTrue);
     },
     timeout: const Timeout(Duration(seconds: 30)),
   );

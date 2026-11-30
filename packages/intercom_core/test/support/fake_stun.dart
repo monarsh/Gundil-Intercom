@@ -8,6 +8,7 @@ class FakeStun {
       if (e != RawSocketEvent.read) return;
       final d = socket.receive();
       if (d == null || d.data.length < 20) return;
+      if (ignorePorts.contains(d.port)) return;
       final ip = d.address.rawAddress;
       final port = d.port ^ 0x2112;
       final resp = BytesBuilder()
@@ -23,6 +24,10 @@ class FakeStun {
       FakeStun._(await RawDatagramSocket.bind(InternetAddress.loopbackIPv4, 0));
 
   final RawDatagramSocket socket;
+
+  /// Requests from these ports get no answer (a socket broken without an
+  /// error).
+  final Set<int> ignorePorts = {};
   int get port => socket.port;
   void close() => socket.close();
 }

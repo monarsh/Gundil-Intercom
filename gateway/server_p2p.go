@@ -37,7 +37,7 @@ type updateServer struct {
 	key   keyPair
 	topic string
 	priv  *btcec.PrivateKey
-	mux   *udpMux
+	mux   *muxHolder
 	nostr *nostrClient
 	links atomic.Int32
 
@@ -53,7 +53,7 @@ type updateServer struct {
 func newUpdateServer(cfg *serverConfig, st *store) (*updateServer, error) {
 	nk, _ := hex.DecodeString(st.keys.NostrKey)
 	priv, _ := btcec.PrivKeyFromBytes(nk)
-	mux, err := newUDPMux()
+	mux, err := newMuxHolder()
 	if err != nil {
 		return nil, err
 	}
@@ -84,7 +84,7 @@ func (s *updateServer) stun(fresh bool) (*net.UDPAddr, string) {
 	if !fresh && time.Since(s.stunAt) < time.Minute {
 		return s.public, s.nat
 	}
-	s.public, s.nat = s.mux.stun.check(s.cfg.Stun)
+	s.public, s.nat = s.mux.stunCheck(s.cfg.Stun)
 	s.stunAt = time.Now()
 	if s.public != nil {
 		log.Printf("STUN: public address %v, NAT %s", s.public, s.nat)
