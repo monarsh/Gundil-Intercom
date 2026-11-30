@@ -1,0 +1,39 @@
+# Handoff: Gundil Intercom (repo monarsh/Gundil-Intercom, old name p2p-intercom)
+
+## Project
+- Peer-to-peer two-way audio (and video) intercom. Platforms: Android, iOS, Windows, macOS, Linux, Raspberry Pi and Orange Pi.
+- Flutter app: `lib/` (UI in `lib/ui/home_page.dart`). Shared Dart core: `packages/intercom_core/`.
+- Go programs in `gateway/`:
+  - **gundil-gateway**: an internet relay that runs headless on a router (OpenWrt/LuCI) or a PC. Its web page is `gateway/gwweb/`.
+  - **gundil-update-server** (build tag `updateserver`): hands out app updates to devices. Its web page is `gateway/web/`.
+  - Shared code: `webadmin.go` (portal and sign-in) and `selfupdate.go` (install helpers).
+- Packaging: `gateway/packaging/` (deploy, install and uninstall scripts, the OpenWrt apk via `mkapk.sh`, LuCI) and `packaging/server/`.
+- CI: `.github/workflows/build.yml`. Inputs:
+  - `release: vX.Y.Z` makes a release and deletes the old test pre-releases;
+  - `test` makes a pre-release `vX.Y.Z-test.N` whose files start with `app-` or `server-`.
+- Release notes: `.github/release/notes.md` and `.github/release/changelog/vX.Y.Z.md`.
+
+## State
+- Released and verified: 1.12.0 to 1.12.3.
+- **1.12.4 is committed on `main` (e3c3f8d) but NOT released.** It adds:
+  - Export peers and Export cameras as two separate files;
+  - update server **Versions → Automatic**: it adds the newest release, keeps copies for all platforms, and removes older versions except pinned and policy versions.
+- Version files: `pubspec.yaml` 1.12.4+35, `packages/intercom_core/pubspec.yaml`, `version.dart`, and the `pubspec.lock` entry.
+- The secret `GUNDIL_UPDATE_SERVER` is set in the repo.
+
+## To do
+1. Release 1.12.4: Actions → build → Run workflow on `main` with `release` = `v1.12.4`. Then check that the run is green and the release has its files.
+2. Delete the branch `claude/p2p-tcp-intercom-b3zs4i` (the old session could not: 403). Keep only `main`.
+
+## Rules
+- Ask before any build or release. The user may want a test build (`-test.N`) first, for a physical test.
+- Push only to `main`.
+- Never commit the keystore. Never touch the release private key.
+- Don't download or run external binaries.
+- No model names in commits or code.
+- Reply style (Simplified Technical English; Malay or English):
+  - answer first, then the reason, then the steps;
+  - at most 15 lines; one idea per sentence, at most 20 words;
+  - active voice; write steps as commands;
+  - one word for one meaning;
+  - no intro or filler, and don't repeat the question.
