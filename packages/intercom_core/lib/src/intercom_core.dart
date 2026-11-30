@@ -1849,10 +1849,15 @@ class IntercomCore {
 
   // ---------------------------------------------------------------- backup
 
-  /// The peers and cameras lists as a backup file (JSON), to keep or to
+  /// The peers and/or cameras list as a backup file (JSON), to keep or to
   /// load on another device with [importContacts]. [passwords]: include the
   /// cameras' passwords (anyone with the file can then see the cameras).
-  String exportContacts({bool passwords = true}) {
+  /// [peers] / [cameras]: which lists go in (both by default).
+  String exportContacts({
+    bool passwords = true,
+    bool peers = true,
+    bool cameras = true,
+  }) {
     Map<String, Object?> camera(SavedCamera c) {
       final j = c.toJson()..remove('key');
       if (!passwords) {
@@ -1869,9 +1874,9 @@ class IntercomCore {
       'app': appVersion,
       'from': _name,
       'exported': DateTime.now().toUtc().toIso8601String(),
-      'passwords': passwords,
-      'peers': [for (final s in _saved) s.toJson()..remove('key')],
-      'cameras': [for (final c in _cameras.values) camera(c)],
+      if (cameras) 'passwords': passwords,
+      if (peers) 'peers': [for (final s in _saved) s.toJson()..remove('key')],
+      if (cameras) 'cameras': [for (final c in _cameras.values) camera(c)],
     });
   }
 
@@ -1887,7 +1892,7 @@ class IntercomCore {
     }
     if (json is! Map || json['format'] != contactsFormat) {
       throw const FormatException(
-        'This is not a Gundil Intercom peers and cameras list',
+        'This is not a Gundil Intercom peers or cameras list',
       );
     }
     final version = json['version'];
@@ -1953,6 +1958,8 @@ class IntercomCore {
       camerasAdded: cams,
       skipped: skipped,
       camerasWithoutLogin: noLogin,
+      hadPeers: json['peers'] is List,
+      hadCameras: json['cameras'] is List,
     );
   }
 

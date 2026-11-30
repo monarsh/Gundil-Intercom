@@ -770,11 +770,21 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                         const PopupMenuDivider(),
                       ],
                       PopupMenuItem(
-                        value: () => BackupDialogs.export(context, service),
+                        value: () =>
+                            BackupDialogs.exportPeers(context, service),
                         child: const ListTile(
                           leading: Icon(Icons.upload_file),
-                          title: Text('Export list'),
-                          subtitle: Text('Save peers and cameras to a file'),
+                          title: Text('Export peers'),
+                          subtitle: Text('Save the peers list to a file'),
+                        ),
+                      ),
+                      PopupMenuItem(
+                        value: () =>
+                            BackupDialogs.exportCameras(context, service),
+                        child: const ListTile(
+                          leading: Icon(Icons.videocam_outlined),
+                          title: Text('Export cameras'),
+                          subtitle: Text('Save the cameras list to a file'),
                         ),
                       ),
                       PopupMenuItem(
@@ -782,7 +792,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                         child: const ListTile(
                           leading: Icon(Icons.download),
                           title: Text('Import list'),
-                          subtitle: Text('Add peers and cameras from a file'),
+                          subtitle: Text('Add peers or cameras from a file'),
                         ),
                       ),
                       const PopupMenuDivider(),

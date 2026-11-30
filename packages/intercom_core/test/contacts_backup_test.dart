@@ -127,6 +127,25 @@ void main() {
     expect(door.cloudPassword, isEmpty);
   });
 
+  test('a peers file and a cameras file, each loaded on its own', () async {
+    final (alice, _) = await aliceAndBob();
+    final peers = jsonDecode(alice.exportContacts(cameras: false)) as Map;
+    final cams = jsonDecode(alice.exportContacts(peers: false)) as Map;
+    expect(peers.containsKey('cameras'), isFalse);
+    expect(peers.containsKey('passwords'), isFalse);
+    expect(cams.containsKey('peers'), isFalse);
+
+    final carol = await node('carol-id', 'Carol');
+    final r1 = carol.importContacts(jsonEncode(cams));
+    expect(r1.camerasAdded, 2);
+    expect(r1.toString(), 'Added 2 cameras.');
+    expect(carol.savedPeers, isEmpty);
+    final r2 = carol.importContacts(jsonEncode(peers));
+    expect(r2.peersAdded, 2);
+    expect(r2.toString(), 'Added 2 peers.');
+    expect(carol.cameras, hasLength(2));
+  });
+
   test('a file that is not a list is refused', () async {
     final carol = await node('carol-id', 'Carol');
     for (final text in ['', 'hello', '[1,2]', '{"peers":[]}']) {

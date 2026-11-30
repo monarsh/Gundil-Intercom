@@ -25,8 +25,12 @@ Widget _host(IntercomService service) => MaterialApp(
       builder: (context) => Column(
         children: [
           TextButton(
-            onPressed: () => BackupDialogs.export(context, service),
-            child: const Text('export'),
+            onPressed: () => BackupDialogs.exportPeers(context, service),
+            child: const Text('export peers'),
+          ),
+          TextButton(
+            onPressed: () => BackupDialogs.exportCameras(context, service),
+            child: const Text('export cameras'),
           ),
           TextButton(
             onPressed: () => BackupDialogs.import(context, service),
@@ -60,48 +64,72 @@ void main() {
     BackupDialogs.debugOpen = null;
   });
 
-  testWidgets('export saves a file that import loads elsewhere', (
+  testWidgets('peers and cameras export to separate files; import loads each', (
     tester,
   ) async {
-    String? savedName, savedText;
+    final saved = <String, String>{};
     BackupDialogs.debugSave = (name, Uint8List bytes) async {
-      savedName = name;
-      savedText = utf8.decode(bytes);
+      saved[name] = utf8.decode(bytes);
       return Uri.file('/tmp/$name');
     };
     final alice = _service('alice', peers: alicePeers, cameras: aliceCameras);
     await tester.pumpWidget(_host(alice));
-    await tester.tap(find.text('export'));
-    await tester.pumpAndSettle();
-    expect(find.text('Export peers and cameras'), findsOneWidget);
-    expect(find.textContaining('your 1 peer and 1 camera'), findsOneWidget);
 
-    // Leave the passwords out.
+    // Cameras, without the passwords.
+    await tester.tap(find.text('export cameras'));
+    await tester.pumpAndSettle();
+    expect(find.text('Export cameras'), findsOneWidget);
+    expect(find.textContaining('your 1 camera to a file'), findsOneWidget);
     await tester.tap(find.text('Include camera passwords'));
     await tester.pump();
     await tester.tap(find.text('Save file'));
     await tester.pumpAndSettle();
-    expect(find.text('List exported'), findsOneWidget);
-    expect(savedName, matches(RegExp(r'^gundil-intercom-list-.*\.json$')));
-    expect(savedText, contains('Garage'));
-    expect(savedText, isNot(contains('yard-secret')));
+    expect(find.text('Cameras list exported'), findsOneWidget);
+    final camName = saved.keys.single;
+    expect(camName, matches(RegExp(r'^gundil-intercom-cameras-.*\.json$')));
+    final camFile = saved[camName]!;
+    expect(camFile, contains('Yard'));
+    expect(camFile, isNot(contains('Garage')));
+    expect(camFile, isNot(contains('yard-secret')));
+
+    // Peers: no password question, no cameras in the file.
+    await tester.tap(find.text('export peers'));
+    await tester.pumpAndSettle();
+    expect(find.text('Export peers'), findsOneWidget);
+    expect(find.textContaining('your 1 peer to a file'), findsOneWidget);
+    expect(find.text('Include camera passwords'), findsNothing);
+    await tester.tap(find.text('Save file'));
+    await tester.pumpAndSettle();
+    expect(find.text('Peers list exported'), findsOneWidget);
+    final peerName = saved.keys.firstWhere((n) => n != camName);
+    expect(peerName, matches(RegExp(r'^gundil-intercom-peers-.*\.json$')));
+    final peerFile = saved[peerName]!;
+    expect(peerFile, contains('Garage'));
+    expect(peerFile, isNot(contains('Yard')));
 
     final bob = _service('bob');
-    BackupDialogs.debugOpen = () async => savedText;
     await tester.pumpWidget(_host(bob));
     await tester.pumpAndSettle();
+    BackupDialogs.debugOpen = () async => camFile;
+    await tester.tap(find.text('import'));
+    await tester.pumpAndSettle();
+    expect(find.text('Import list'), findsOneWidget);
+    await tester.tap(find.text('Open file'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Added 1 camera. 1 camera has no password: edit to add it.'),
+      findsOneWidget,
+    );
+    expect(bob.cameras.single.rtspUser, 'admin');
+    expect(bob.savedPeers, isEmpty);
+
+    BackupDialogs.debugOpen = () async => peerFile;
     await tester.tap(find.text('import'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open file'));
     await tester.pumpAndSettle();
-    expect(
-      find.text(
-        'Added 1 peer and 1 camera. 1 camera has no password: edit to add it.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Added 1 peer.'), findsOneWidget);
     expect(bob.savedPeers.single.label, 'Garage');
-    expect(bob.cameras.single.rtspUser, 'admin');
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 300)),
     );
@@ -126,11 +154,11 @@ void main() {
     );
     final alice = _service('alice', peers: alicePeers, cameras: aliceCameras);
     await tester.pumpWidget(_host(alice));
-    await tester.tap(find.text('export'));
+    await tester.tap(find.text('export cameras'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Copy'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('List copied'), findsOneWidget);
+    expect(find.textContaining('Cameras list copied'), findsOneWidget);
     expect(clip, contains('yard-secret'));
 
     final bob = _service('bob');
@@ -143,15 +171,15 @@ void main() {
     await tester.tap(find.text('Paste'));
     await tester.pumpAndSettle();
     expect(
-      find.text('This is not a Gundil Intercom peers and cameras list'),
+      find.text('This is not a Gundil Intercom peers or cameras list'),
       findsOneWidget,
     );
-    expect(find.text('Import peers and cameras'), findsOneWidget);
+    expect(find.text('Import list'), findsWidgets);
 
     clip = good;
     await tester.tap(find.text('Paste'));
     await tester.pumpAndSettle();
-    expect(find.text('Import peers and cameras'), findsNothing);
+    expect(find.byType(AlertDialog), findsNothing);
     expect(bob.cameras.single.rtspPassword, 'yard-secret');
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 300)),

@@ -72,7 +72,7 @@ void main() {
       final device = find.text('This device');
       final check = find.text('Check network');
       final updates = find.text('Updates');
-      final export = find.text('Export list');
+      final export = find.text('Export peers');
       expect(device, findsOneWidget);
       expect(check, findsOneWidget);
       expect(
@@ -128,7 +128,7 @@ void main() {
       expect(find.text('Updates'), findsNothing);
       expect(find.text('Check network'), findsNothing);
       expect(find.text('This device'), findsNothing);
-    expect(find.textContaining('Relays:'), findsNothing);
+      expect(find.textContaining('Relays:'), findsNothing);
     },
   );
 }
