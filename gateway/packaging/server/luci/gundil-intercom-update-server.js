@@ -5,10 +5,10 @@
 'require ui';
 'require poll';
 
-// LuCI page for gundil-update-server: Services → Gundil update server.
+// LuCI page for gundil-intercom-update-server: Services → Gundil Intercom update server.
 // Start, stop, configure and reset; the admin work (devices, policy,
 // versions) is on the server's own web page.
-const helper = '/usr/libexec/gundil-update-server-luci';
+const helper = '/usr/libexec/gundil-intercom-update-server-luci';
 
 function run(cmd) {
 	return fs.exec(helper, [ cmd ]).then(function(r) {
@@ -52,7 +52,7 @@ return view.extend({
 	},
 
 	render: function(status) {
-		const m = new form.Map('gundil-update', _('Gundil update server'),
+		const m = new form.Map('gundil-intercom-update-server', _('Gundil Intercom update server'),
 			_('Tells every Gundil Intercom which version to install (upgrade or downgrade) and hands out the files. ' +
 			  'The apps reach it through public Nostr relays, STUN and UDP hole punching: no public IP or port forwarding needed. ' +
 			  'Devices, versions and the update policy are managed on its own admin page.'));
@@ -138,9 +138,9 @@ return view.extend({
 
 		o = s.option(form.Value, 'data_dir', _('Data folder'),
 			_('Where the server keeps its key, devices and versions. Kept copies of release files can be large (about 500 MB per release): ' +
-			  'on a small router keep no copies (the apps then download from GitHub) or use a USB disk, e.g. /mnt/sda1/gundil-update-server. ' +
+			  'on a small router keep no copies (the apps then download from GitHub) or use a USB disk, e.g. /mnt/sda1/gundil-intercom-update-server. ' +
 			  'Moving it starts with an empty folder (a new server key) unless you copy the old folder there first.'));
-		o.placeholder = '/etc/gundil-update-server';
+		o.placeholder = '/etc/gundil-intercom-update-server';
 
 		o = s.option(form.DummyValue, '_free', _('Free space there'));
 		o.cfgvalue = function() {

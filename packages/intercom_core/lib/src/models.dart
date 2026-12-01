@@ -52,9 +52,11 @@ class Peer {
         DateTime.now().difference(t) < const Duration(minutes: 15);
   }
 
-  /// A camera gateway (`gundil-gateway` on a router or server): it passes
-  /// camera connections through, but can't be called.
-  bool get isGateway => platform == 'gundil-gateway';
+  /// A camera gateway (`gundil-intercom-gateway` on a router or server; up
+  /// to 1.12.6 it was `gundil-gateway`): it passes camera connections
+  /// through, but can't be called.
+  bool get isGateway =>
+      platform == 'gundil-intercom-gateway' || platform == 'gundil-gateway';
 
   /// LAN subnets it shares cameras on over the internet ("192.168.1.0/24").
   List<String> sharesSubnets = const [];

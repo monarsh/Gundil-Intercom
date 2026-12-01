@@ -165,7 +165,7 @@ func (g *gateway) announce() {
 			subnets = subnets[:maxAnnouncedSubnets]
 		}
 	}
-	body := map[string]any{"id": g.selfID, "name": g.cfg.Name, "platform": "gundil-gateway",
+	body := map[string]any{"id": g.selfID, "name": g.cfg.Name, "platform": "gundil-intercom-gateway",
 		"v": protocolVersion, "ts": now}
 	if len(subnets) > 0 {
 		body["subnets"] = subnets
@@ -255,7 +255,7 @@ func (g *gateway) answer(from, sid string, cands []string) {
 
 func (g *gateway) hello() frame {
 	return jsonFrame(tHello, map[string]any{"id": g.selfID, "name": g.cfg.Name,
-		"platform": "gundil-gateway", "port": 0, "v": protocolVersion})
+		"platform": "gundil-intercom-gateway", "port": 0, "v": protocolVersion})
 }
 
 type tunnel struct {

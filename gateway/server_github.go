@@ -47,7 +47,7 @@ type ghRelease struct {
 func ghGet(url string, v any) error {
 	req, _ := http.NewRequest("GET", url, nil)
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "gundil-update-server")
+	req.Header.Set("User-Agent", "gundil-intercom-update-server")
 	c := &http.Client{Timeout: 30 * time.Second}
 	resp, err := c.Do(req)
 	if err != nil {
@@ -113,7 +113,7 @@ func releaseSums(r ghRelease) (sums, sig string) {
 
 func fetchSmall(url string, limit int64) ([]byte, error) {
 	req, _ := http.NewRequest("GET", url, nil)
-	req.Header.Set("User-Agent", "gundil-update-server")
+	req.Header.Set("User-Agent", "gundil-intercom-update-server")
 	resp, err := (&http.Client{Timeout: 60 * time.Second}).Do(req)
 	if err != nil {
 		return nil, err
@@ -292,7 +292,7 @@ func download(st *store, version string, f versionFile, job *importJob) error {
 	dst := st.filePath(version, f.Name)
 	os.MkdirAll(filepath.Dir(dst), 0o700)
 	req, _ := http.NewRequest("GET", f.URL, nil)
-	req.Header.Set("User-Agent", "gundil-update-server")
+	req.Header.Set("User-Agent", "gundil-intercom-update-server")
 	resp, err := httpClient.Do(req)
 	if err != nil {
 		return err

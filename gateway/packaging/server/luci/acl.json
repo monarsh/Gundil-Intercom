@@ -1,14 +1,14 @@
 {
-	"luci-app-gundil-update-server": {
+	"luci-app-gundil-intercom-update-server": {
 		"description": "Grant access to the Gundil Intercom update server settings",
 		"read": {
 			"file": {
-				"/usr/libexec/gundil-update-server-luci": [ "exec" ]
+				"/usr/libexec/gundil-intercom-update-server-luci": [ "exec" ]
 			},
-			"uci": [ "gundil-update" ]
+			"uci": [ "gundil-intercom-update-server" ]
 		},
 		"write": {
-			"uci": [ "gundil-update" ]
+			"uci": [ "gundil-intercom-update-server" ]
 		}
 	}
 }

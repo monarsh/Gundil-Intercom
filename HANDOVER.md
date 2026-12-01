@@ -4,8 +4,8 @@
 - Peer-to-peer two-way audio (and video) intercom. Platforms: Android, iOS, Windows, macOS, Linux, Raspberry Pi and Orange Pi.
 - Flutter app: `lib/` (UI in `lib/ui/home_page.dart`). Shared Dart core: `packages/intercom_core/`.
 - Go programs in `gateway/`:
-  - **gundil-gateway**: an internet relay that runs headless on a router (OpenWrt/LuCI) or a PC. Its web page is `gateway/gwweb/`.
-  - **gundil-update-server** (build tag `updateserver`): hands out app updates to devices. Its web page is `gateway/web/`.
+  - **gundil-intercom-gateway**: an internet relay that runs headless on a router (OpenWrt/LuCI) or a PC. Its web page is `gateway/gwweb/`.
+  - **gundil-intercom-update-server** (build tag `updateserver`): hands out app updates to devices. Its web page is `gateway/web/`.
   - Shared code: `webadmin.go` (portal and sign-in) and `selfupdate.go` (install helpers).
 - Packaging: `gateway/packaging/` (deploy, install and uninstall scripts, the OpenWrt apk via `mkapk.sh`, LuCI) and `packaging/server/`.
 - CI: `.github/workflows/build.yml`. Inputs:

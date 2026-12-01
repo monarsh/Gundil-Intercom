@@ -1,6 +1,6 @@
 //go:build !updateserver
 
-// gundil-gateway: lets the Gundil Intercom apps reach the cameras on a home
+// gundil-intercom-gateway: lets the Gundil Intercom apps reach the cameras on a home
 // LAN from anywhere, through public Nostr relays and UDP hole punching. It
 // runs on an OpenWrt router, a Raspberry Pi / Orange Pi, a Linux server or
 // a Windows PC.
@@ -23,10 +23,10 @@ import (
 var version = "dev"
 
 var svcSpec = serviceSpec{
-	name:        "GundilGateway",
+	name:        "GundilIntercomGateway",
 	display:     "Gundil Intercom gateway",
 	description: "Lets the Gundil Intercom apps reach the cameras on this LAN over the internet.",
-	firewall:    "Gundil gateway",
+	firewall:    "Gundil Intercom gateway",
 	template:    configTemplate,
 	// With the web page the settings can be made there, after installing.
 	needsConfig: false,
@@ -63,7 +63,7 @@ func main() {
 	showVersion := flag.Bool("version", false, "print the version and exit")
 	install := flag.Bool("install", false, "update: also install what the update server offers")
 	flag.Usage = func() {
-		fmt.Fprintf(os.Stderr, `Usage: gundil-gateway [--config=FILE] [--check] [command]
+		fmt.Fprintf(os.Stderr, `Usage: gundil-intercom-gateway [--config=FILE] [--check] [command]
 
 Commands:
   run            run the gateway (the default)
@@ -81,7 +81,7 @@ Commands:
 	}
 	flag.Parse()
 	if *showVersion {
-		fmt.Println("gundil-gateway", version)
+		fmt.Println("gundil-intercom-gateway", version)
 		return
 	}
 	switch flag.Arg(0) {
@@ -177,12 +177,12 @@ func startGateway(cfg *config) (*gateway, error) {
 	if cfg.Password == "" {
 		auth = "home key " + homeFingerprint(cfg.HomeKey)
 	}
-	log.Printf("gundil-gateway %s \"%s\" (UDP port %d, %d relays, sharing cameras: %v, using %s)",
+	log.Printf("gundil-intercom-gateway %s \"%s\" (UDP port %d, %d relays, sharing cameras: %v, using %s)",
 		version, cfg.Name, g.mux.port(), len(cfg.Relays), cfg.ShareCameras, auth)
 	return g, nil
 }
 
-// updateCommand: "gundil-gateway update [--install]".
+// updateCommand: "gundil-intercom-gateway update [--install]".
 func updateCommand(cfgPath string, install bool) error {
 	cfg, err := loadConfig(cfgPath)
 	if err != nil {
@@ -198,7 +198,7 @@ func updateCommand(cfgPath string, install bool) error {
 	}
 	defer g.stop()
 	log.SetOutput(io.Discard) // Just the answer below.
-	fmt.Printf("gundil-gateway %s: asking the update server…\n", version)
+	fmt.Printf("gundil-intercom-gateway %s: asking the update server…\n", version)
 	installed, err := g.updateNow(install)
 	if err != nil {
 		return err
@@ -213,7 +213,7 @@ func updateCommand(cfgPath string, install bool) error {
 			fmt.Println("Restarted the gateway with the new version.")
 		}
 	case u.Offer != "" && !install:
-		fmt.Printf("Install it with: gundil-gateway update --install\n")
+		fmt.Printf("Install it with: gundil-intercom-gateway update --install\n")
 	}
 	return nil
 }
@@ -225,9 +225,9 @@ func restartGatewayService() error {
 	case runtime.GOOS == "windows":
 		cmd = exec.Command("powershell", "-NoProfile", "-Command", "Restart-Service "+svcSpec.name)
 	case isOpenWrt():
-		cmd = exec.Command("/etc/init.d/gundil-gateway", "restart")
+		cmd = exec.Command("/etc/init.d/gundil-intercom-gateway", "restart")
 	default:
-		cmd = exec.Command("systemctl", "restart", "gundil-gateway")
+		cmd = exec.Command("systemctl", "restart", "gundil-intercom-gateway")
 	}
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return fmt.Errorf("%v %s", err, strings.TrimSpace(string(out)))
@@ -239,24 +239,24 @@ func restartGatewayService() error {
 // reset-admin), so it makes the new account; or says how.
 func restartService() {
 	if isOpenWrt() {
-		fmt.Println("On OpenWrt the gateway is set up in LuCI (Services > Gundil gateway); it has no web page of its own.")
+		fmt.Println("On OpenWrt the gateway is set up in LuCI (Services > Gundil Intercom gateway); it has no web page of its own.")
 		return
 	}
 	if err := restartGatewayService(); err != nil {
-		fmt.Println("Now restart the gateway (sudo systemctl restart gundil-gateway, or Restart-Service GundilGateway on Windows); its log shows the new one-time password.")
+		fmt.Println("Now restart the gateway (sudo systemctl restart gundil-intercom-gateway, or Restart-Service GundilIntercomGateway on Windows); its log shows the new one-time password.")
 		return
 	}
 	fmt.Println("Restarted the gateway. Its log shows the new one-time password, e.g.:")
 	if runtime.GOOS == "windows" {
-		fmt.Println("  Get-EventLog Application -Source GundilGateway -Newest 20")
+		fmt.Println("  Get-EventLog Application -Source GundilIntercomGateway -Newest 20")
 	} else {
-		fmt.Println("  sudo journalctl -u gundil-gateway -n 20 | grep '\\*\\*\\*'")
+		fmt.Println("  sudo journalctl -u gundil-intercom-gateway -n 20 | grep '\\*\\*\\*'")
 	}
 }
 
 func exitOn(err error) {
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "gundil-gateway:", err)
+		fmt.Fprintln(os.Stderr, "gundil-intercom-gateway:", err)
 		os.Exit(1)
 	}
 }

@@ -1,5 +1,5 @@
 'use strict';
-// Gundil Gateway: settings page. Talks to /api/ (gateway_web.go).
+// Gundil Intercom Gateway: settings page. Talks to /api/ (gateway_web.go).
 
 const IDLE_MS = 30 * 60 * 1000;
 const $ = (s, el = document) => el.querySelector(s);

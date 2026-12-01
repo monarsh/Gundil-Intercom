@@ -1,14 +1,14 @@
 {
-	"luci-app-gundil-gateway": {
+	"luci-app-gundil-intercom-gateway": {
 		"description": "Grant access to the Gundil Intercom gateway settings",
 		"read": {
 			"file": {
-				"/usr/libexec/gundil-gateway-luci": [ "exec" ]
+				"/usr/libexec/gundil-intercom-gateway-luci": [ "exec" ]
 			},
-			"uci": [ "gundil" ]
+			"uci": [ "gundil-intercom-gateway" ]
 		},
 		"write": {
-			"uci": [ "gundil" ]
+			"uci": [ "gundil-intercom-gateway" ]
 		}
 	}
 }

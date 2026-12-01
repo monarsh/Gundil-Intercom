@@ -21,13 +21,13 @@ func serverArchive(t *testing.T, ver, program, page string) []byte {
 	var buf strings.Builder
 	gz := gzip.NewWriter(&buf)
 	tw := tar.NewWriter(gz)
-	top := "gundil-update-server-" + ver + "-linux-x"
+	top := "gundil-intercom-update-server-" + ver + "-linux-x"
 	for name, body := range map[string]string{
-		top + "/gundil-update-server":       program,
+		top + "/gundil-intercom-update-server":       program,
 		top + "/web/index.html":             page,
 		top + "/web/app.js":                 "js " + ver,
 		top + "/install.sh":                 "#!/bin/sh",
-		top + "/tools/gundil-update-server": "not this one",
+		top + "/tools/gundil-intercom-update-server": "not this one",
 	} {
 		tw.WriteHeader(&tar.Header{Name: name, Mode: 0o755, Size: int64(len(body)), Typeflag: tar.TypeReg})
 		tw.Write([]byte(body))
@@ -50,7 +50,7 @@ func newSelfTest(t *testing.T, latest string) *selfTest {
 		t.Skip("no server file for this platform")
 	}
 	dir := t.TempDir()
-	st := &selfTest{exe: filepath.Join(dir, "gundil-update-server"), web: filepath.Join(dir, "web")}
+	st := &selfTest{exe: filepath.Join(dir, "gundil-intercom-update-server"), web: filepath.Join(dir, "web")}
 	os.WriteFile(st.exe, []byte("old program"), 0o755)
 	os.MkdirAll(st.web, 0o755)
 	os.WriteFile(filepath.Join(st.web, "index.html"), []byte("old page"), 0o644)
@@ -58,14 +58,14 @@ func newSelfTest(t *testing.T, latest string) *selfTest {
 	st.body = serverArchive(t, latest, "new program", "new page")
 	ts := httptest.NewServer(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) { rw.Write(st.body) }))
 	t.Cleanup(ts.Close)
-	asset := "server-gundil-update-server-" + latest + "-" + serverAsset()
+	asset := "server-gundil-intercom-update-server-" + latest + "-" + serverAsset()
 	sum := sha256.Sum256(st.body)
 	st.sums = hex.EncodeToString(sum[:]) + "  " + asset + "\n"
 	rels := []ghRelease{
 		{Tag: "v" + latest, Assets: []ghAsset{{Name: asset, URL: ts.URL + "/" + asset}}},
-		{Tag: "v0.0.1", Assets: []ghAsset{{Name: "server-gundil-update-server-0.0.1-" + serverAsset(), URL: ts.URL}}},
-		{Tag: "v99.0.0", Prerelease: true, Assets: []ghAsset{{Name: "server-gundil-update-server-99.0.0-" + serverAsset(), URL: ts.URL}}},
-		{Tag: "v98.0.0", Assets: []ghAsset{{Name: "app-gundil-gateway-98.0.0-linux-x86_64.tar.gz", URL: ts.URL}}},
+		{Tag: "v0.0.1", Assets: []ghAsset{{Name: "server-gundil-intercom-update-server-0.0.1-" + serverAsset(), URL: ts.URL}}},
+		{Tag: "v99.0.0", Prerelease: true, Assets: []ghAsset{{Name: "server-gundil-intercom-update-server-99.0.0-" + serverAsset(), URL: ts.URL}}},
+		{Tag: "v98.0.0", Assets: []ghAsset{{Name: "app-gundil-intercom-gateway-98.0.0-linux-x86_64.tar.gz", URL: ts.URL}}},
 	}
 	st.u = newSelfUpdater("owner/repo", st.web)
 	st.u.releases = func(string) ([]ghRelease, error) { return rels, nil }
@@ -126,7 +126,7 @@ func TestServerSelfUpdateRefusesBadFiles(t *testing.T) {
 	defer func() { version = old }()
 
 	st := newSelfTest(t, "1.3.0")
-	st.sums = strings.Repeat("0", 64) + "  server-gundil-update-server-1.3.0-" + serverAsset() + "\n"
+	st.sums = strings.Repeat("0", 64) + "  server-gundil-intercom-update-server-1.3.0-" + serverAsset() + "\n"
 	if installed, err := st.u.install(); err == nil || installed || !strings.Contains(err.Error(), "damaged") {
 		t.Fatalf("a file that isn't the release's must be refused: %v %v", installed, err)
 	}
@@ -146,7 +146,7 @@ func TestServerSelfUpdateRefusesBadFiles(t *testing.T) {
 	releaseKey = "BGVuaWdtYS1rZXktbm90LXJlYWxseS1hLWtleS1idXQtNjUtYnl0ZXMtbG9uZy4uLi4uLi4uLi4uLg=="
 	defer func() { releaseKey = keyOld }()
 	sum := sha256.Sum256(st.body)
-	st.sums = hex.EncodeToString(sum[:]) + "  server-gundil-update-server-1.3.0-" + serverAsset() + "\n"
+	st.sums = hex.EncodeToString(sum[:]) + "  server-gundil-intercom-update-server-1.3.0-" + serverAsset() + "\n"
 	if _, err := st.u.install(); err == nil || read(t, st.exe) != "old program" {
 		t.Fatalf("with a release key, an unsigned release must be refused: %v", err)
 	}

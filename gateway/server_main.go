@@ -1,6 +1,6 @@
 //go:build updateserver
 
-// gundil-update-server: tells every Gundil Intercom worldwide which version
+// gundil-intercom-update-server: tells every Gundil Intercom worldwide which version
 // to install (upgrade or downgrade), and hands out the files. It needs no
 // public IP: devices reach it through public Nostr relays, STUN and UDP hole
 // punching. An admin web page manages the versions and devices.
@@ -25,10 +25,10 @@ import (
 var version = "dev"
 
 var svcSpec = serviceSpec{
-	name:        "GundilUpdateServer",
+	name:        "GundilIntercomUpdateServer",
 	display:     "Gundil Intercom update server",
 	description: "Tells the Gundil Intercom apps which version to install, and hands out the files.",
-	firewall:    "Gundil update server",
+	firewall:    "Gundil Intercom update server",
 	template:    serverConfigTemplate,
 	check:       func(p string) error { _, err := loadServerConfig(p); return err },
 }
@@ -39,7 +39,7 @@ func main() {
 	all := flag.Bool("all", false, "reset-admin: also forget the devices, the policy and the versions")
 	newKey := flag.Bool("new-key", false, "reset-admin: also make a new server key (every installed app loses the server)")
 	flag.Usage = func() {
-		fmt.Fprintf(os.Stderr, `Usage: gundil-update-server [--config=FILE] [command]
+		fmt.Fprintf(os.Stderr, `Usage: gundil-intercom-update-server [--config=FILE] [command]
 
 Commands:
   run            run the server (the default)
@@ -60,7 +60,7 @@ Commands:
 	}
 	flag.Parse()
 	if *showVersion {
-		fmt.Println("gundil-update-server", version)
+		fmt.Println("gundil-intercom-update-server", version)
 		return
 	}
 	switch flag.Arg(0) {
@@ -143,7 +143,7 @@ func serve(cfgPath string) {
 	web := newWebServer(cfg, st, srv, ring)
 	ln, err := net.Listen("tcp", cfg.Listen)
 	exitOn(err)
-	log.Printf("gundil-update-server %s: web page on %s, UDP port %d, %d relays, data in %s",
+	log.Printf("gundil-intercom-update-server %s: web page on %s, UDP port %d, %d relays, data in %s",
 		version, pageURLs(ln.Addr()), srv.mux.port(), len(cfg.Relays), cfg.DataDir)
 	log.Printf("server code (built into the apps): %s", srv.code())
 	if pw != "" {
@@ -181,7 +181,7 @@ func pageURLs(a net.Addr) string {
 
 func exitOn(err error) {
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "gundil-update-server:", err)
+		fmt.Fprintln(os.Stderr, "gundil-intercom-update-server:", err)
 		os.Exit(1)
 	}
 }

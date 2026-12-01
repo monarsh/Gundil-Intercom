@@ -30,9 +30,9 @@ func defaultServerConfigPath() string {
 		return filepath.Join(programData(), "Gundil", "update-server.conf")
 	}
 	if os.Getenv("APPIMAGE") != "" {
-		return filepath.Join(userConfigDir(), "gundil-update-server", "server.conf")
+		return filepath.Join(userConfigDir(), "gundil-intercom-update-server", "server.conf")
 	}
-	return "/etc/gundil-update-server.conf"
+	return "/etc/gundil-intercom-update-server.conf"
 }
 
 func defaultDataDir() string {
@@ -40,11 +40,11 @@ func defaultDataDir() string {
 	case runtime.GOOS == "windows":
 		return filepath.Join(programData(), "Gundil", "update-server")
 	case os.Getenv("APPIMAGE") != "":
-		return filepath.Join(userDataDir(), "gundil-update-server")
+		return filepath.Join(userDataDir(), "gundil-intercom-update-server")
 	case fileExists("/etc/openwrt_release"):
-		return "/etc/gundil-update-server" // Kept across reboots (flash).
+		return "/etc/gundil-intercom-update-server" // Kept across reboots (flash).
 	default:
-		return "/var/lib/gundil-update-server"
+		return "/var/lib/gundil-intercom-update-server"
 	}
 }
 
@@ -79,7 +79,7 @@ func defaultWebDir() string {
 			return d
 		}
 	}
-	for _, d := range []string{"/usr/share/gundil-update-server/web", "/www/gundil-update-server"} {
+	for _, d := range []string{"/usr/share/gundil-intercom-update-server/web", "/www/gundil-intercom-update-server"} {
 		if fileExists(filepath.Join(d, "index.html")) {
 			return d
 		}
@@ -163,7 +163,7 @@ const serverConfigTemplate = `# Gundil Intercom update server. Every line is opt
 listen = 0.0.0.0:8780
 
 # Where the server keeps its key, the devices, the versions and the files.
-# data_dir = /var/lib/gundil-update-server
+# data_dir = /var/lib/gundil-intercom-update-server
 
 # GitHub repository whose releases the server offers.
 github_repo = monarsh/Gundil-Intercom

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds every gundil-update-server package into ../dist-server:
+# Builds every gundil-intercom-update-server package into ../dist-server:
 #   Linux tarballs (install.sh + systemd: PC, Raspberry Pi, Orange Pi),
 #   OpenWrt .ipk, Windows zips, and the deploy/reset tools.
 # The OpenWrt 25 .apk and the AppImages are made by mkapk.sh and
@@ -34,27 +34,27 @@ tools() { # dir: the scripts that work from the admin's computer or the server
 }
 
 # Deploy and uninstall from your computer over SSH, also as files of their
-# own in the release (server-gundil-update-server-deploy.sh, ...-uninstall.sh).
-sed "s/@VERSION@/$VERSION/" $S/deploy.sh > "$DIST/gundil-update-server-deploy.sh"
-install -m 755 $S/uninstall.sh "$DIST/gundil-update-server-uninstall.sh"
-chmod 755 "$DIST/gundil-update-server-deploy.sh"
+# own in the release (server-gundil-intercom-update-server-deploy.sh, ...-uninstall.sh).
+sed "s/@VERSION@/$VERSION/" $S/deploy.sh > "$DIST/gundil-intercom-update-server-deploy.sh"
+install -m 755 $S/uninstall.sh "$DIST/gundil-intercom-update-server-uninstall.sh"
+chmod 755 "$DIST/gundil-intercom-update-server-deploy.sh"
 
 # Linux tarballs.
 for t in x86_64:amd64: arm64:arm64: armv7:arm:7 armv6:arm:6 mipsle:mipsle: mips:mips:; do
 	IFS=: read name arch arm <<-X
 	$t
 	X
-	d="$TMP/gundil-update-server-$VERSION-linux-$name"
+	d="$TMP/gundil-intercom-update-server-$VERSION-linux-$name"
 	mkdir -p "$d"
-	build linux "$arch" "$arm" "$d/gundil-update-server"
-	cp "$d/gundil-update-server" "build/server-bin/linux-$name"
+	build linux "$arch" "$arm" "$d/gundil-intercom-update-server"
+	cp "$d/gundil-intercom-update-server" "build/server-bin/linux-$name"
 	cp -r web "$d/web"
 	install -m 755 $S/install.sh "$d/install.sh"
-	cp $S/gundil-update-server.service "$d/"
+	cp $S/gundil-intercom-update-server.service "$d/"
 	conf_example "$d/server.conf.example"
 	tools "$d"
-	(cd "$TMP" && tar czf "$OLDPWD/$DIST/gundil-update-server-$VERSION-linux-$name.tar.gz" \
-		--owner=0 --group=0 "gundil-update-server-$VERSION-linux-$name")
+	(cd "$TMP" && tar czf "$OLDPWD/$DIST/gundil-intercom-update-server-$VERSION-linux-$name.tar.gz" \
+		--owner=0 --group=0 "gundil-intercom-update-server-$VERSION-linux-$name")
 done
 
 # OpenWrt packages (one static binary per CPU family).
@@ -64,15 +64,15 @@ for t in aarch64:linux-arm64 arm:linux-armv7 mipsel:linux-mipsle mips:linux-mips
 	X
 	p="$TMP/ipk-$name"
 	mkdir -p "$p/data/usr/bin" "$p/data/usr/sbin" "$p/data/etc/init.d" "$p/data/etc/config" \
-		"$p/data/www/gundil-update-server" "$p/control"
-	cp "build/server-bin/$from" "$p/data/usr/bin/gundil-update-server"
+		"$p/data/www/gundil-intercom-update-server" "$p/control"
+	cp "build/server-bin/$from" "$p/data/usr/bin/gundil-intercom-update-server"
 	install -m 755 $S/reset-portal.sh "$p/data/usr/sbin/gundil-reset-portal"
-	install -m 755 $S/gundil-update-server.init "$p/data/etc/init.d/gundil-update-server"
-	install -m 600 $S/gundil-update.config "$p/data/etc/config/gundil-update"
-	cp -r web/. "$p/data/www/gundil-update-server/"
+	install -m 755 $S/gundil-intercom-update-server.init "$p/data/etc/init.d/gundil-intercom-update-server"
+	install -m 600 $S/gundil-intercom-update-server.config "$p/data/etc/config/gundil-intercom-update-server"
+	cp -r web/. "$p/data/www/gundil-intercom-update-server/"
 	size=$(du -sk "$p/data" | cut -f1)
 	cat > "$p/control/control" <<-C
-	Package: gundil-update-server
+	Package: gundil-intercom-update-server
 	Version: $VERSION
 	Architecture: all
 	Maintainer: Gundil Intercom
@@ -80,35 +80,35 @@ for t in aarch64:linux-arm64 arm:linux-armv7 mipsel:linux-mipsle mips:linux-mips
 	Description: Update server for Gundil Intercom: tells the apps worldwide which version to install, through STUN + UDP hole punching (no public IP). Admin web page on port 8780. Build for $name CPUs.
 	C
 	mkdir -p "$STAGE/$name" && cp -a "$p/data/." "$STAGE/$name/"
-	echo /etc/config/gundil-update > "$p/control/conffiles"
-	printf '#!/bin/sh\n[ -n "$IPKG_INSTROOT" ] || { /etc/init.d/gundil-update-server enable; /etc/init.d/gundil-update-server restart; }\nexit 0\n' > "$p/control/postinst"
-	printf '#!/bin/sh\n[ -n "$IPKG_INSTROOT" ] || { /etc/init.d/gundil-update-server stop; /etc/init.d/gundil-update-server disable; }\nexit 0\n' > "$p/control/prerm"
+	echo /etc/config/gundil-intercom-update-server > "$p/control/conffiles"
+	printf '#!/bin/sh\n[ -n "$IPKG_INSTROOT" ] || { /etc/init.d/gundil-intercom-update-server enable; /etc/init.d/gundil-intercom-update-server restart; }\nexit 0\n' > "$p/control/postinst"
+	printf '#!/bin/sh\n[ -n "$IPKG_INSTROOT" ] || { /etc/init.d/gundil-intercom-update-server stop; /etc/init.d/gundil-intercom-update-server disable; }\nexit 0\n' > "$p/control/prerm"
 	chmod 755 "$p/control/postinst" "$p/control/prerm"
 	echo 2.0 > "$p/debian-binary"
 	(cd "$p/control" && tar czf ../control.tar.gz --owner=0 --group=0 .)
 	(cd "$p/data" && tar czf ../data.tar.gz --owner=0 --group=0 .)
-	(cd "$p" && tar czf "$OLDPWD/$DIST/gundil-update-server-$VERSION-openwrt-$name.ipk" \
+	(cd "$p" && tar czf "$OLDPWD/$DIST/gundil-intercom-update-server-$VERSION-openwrt-$name.ipk" \
 		--owner=0 --group=0 ./debian-binary ./control.tar.gz ./data.tar.gz)
 done
 
-# LuCI page (Services → Gundil update server), the same for every CPU.
+# LuCI page (Services → Gundil Intercom update server), the same for every CPU.
 p="$TMP/ipk-luci"
 mkdir -p "$p/data/www/luci-static/resources/view" "$p/data/usr/share/luci/menu.d" \
 	"$p/data/usr/share/rpcd/acl.d" "$p/data/usr/libexec" "$p/control"
-install -m 644 $S/luci/gundil-update-server.js "$p/data/www/luci-static/resources/view/gundil-update-server.js"
-install -m 644 $S/luci/menu.json "$p/data/usr/share/luci/menu.d/luci-app-gundil-update-server.json"
-install -m 644 $S/luci/acl.json "$p/data/usr/share/rpcd/acl.d/luci-app-gundil-update-server.json"
-install -m 755 $S/luci/gundil-update-server-luci "$p/data/usr/libexec/gundil-update-server-luci"
+install -m 644 $S/luci/gundil-intercom-update-server.js "$p/data/www/luci-static/resources/view/gundil-intercom-update-server.js"
+install -m 644 $S/luci/menu.json "$p/data/usr/share/luci/menu.d/luci-app-gundil-intercom-update-server.json"
+install -m 644 $S/luci/acl.json "$p/data/usr/share/rpcd/acl.d/luci-app-gundil-intercom-update-server.json"
+install -m 755 $S/luci/gundil-intercom-update-server-luci "$p/data/usr/libexec/gundil-intercom-update-server-luci"
 mkdir -p "$STAGE/luci" && cp -a "$p/data/." "$STAGE/luci/"
 size=$(du -sk "$p/data" | cut -f1)
 cat > "$p/control/control" <<-C
-Package: luci-app-gundil-update-server
+Package: luci-app-gundil-intercom-update-server
 Version: $VERSION
-Depends: gundil-update-server, luci-base
+Depends: gundil-intercom-update-server, luci-base
 Architecture: all
 Maintainer: Gundil Intercom
 Installed-Size: $((size * 1024))
-Description: LuCI page for gundil-update-server: Services, Gundil update server (status, server code, admin page link, settings, log, restart, reset portal).
+Description: LuCI page for gundil-intercom-update-server: Services, Gundil Intercom update server (status, server code, admin page link, settings, log, restart, reset portal).
 C
 printf '#!/bin/sh\n[ -n "$IPKG_INSTROOT" ] || { rm -f /tmp/luci-indexcache* /tmp/luci-modulecache/* 2>/dev/null; /etc/init.d/rpcd reload; }\nexit 0\n' > "$p/control/postinst"
 printf '#!/bin/sh\n[ -n "$IPKG_INSTROOT" ] || rm -f /tmp/luci-indexcache* 2>/dev/null\nexit 0\n' > "$p/control/postrm"
@@ -116,30 +116,30 @@ chmod 755 "$p/control/postinst" "$p/control/postrm"
 echo 2.0 > "$p/debian-binary"
 (cd "$p/control" && tar czf ../control.tar.gz --owner=0 --group=0 .)
 (cd "$p/data" && tar czf ../data.tar.gz --owner=0 --group=0 .)
-(cd "$p" && tar czf "$OLDPWD/$DIST/gundil-update-server-$VERSION-openwrt-luci.ipk" \
+(cd "$p" && tar czf "$OLDPWD/$DIST/gundil-intercom-update-server-$VERSION-openwrt-luci.ipk" \
 	--owner=0 --group=0 ./debian-binary ./control.tar.gz ./data.tar.gz)
 
-# Windows (a service: gundil-update-server.exe install).
+# Windows (a service: gundil-intercom-update-server.exe install).
 for t in x86_64:amd64 arm64:arm64; do
 	IFS=: read name arch <<-X
 	$t
 	X
-	d="$TMP/gundil-update-server-$VERSION-windows-$name"
+	d="$TMP/gundil-intercom-update-server-$VERSION-windows-$name"
 	mkdir -p "$d"
-	build windows "$arch" "" "$d/gundil-update-server.exe"
+	build windows "$arch" "" "$d/gundil-intercom-update-server.exe"
 	cp -r web "$d/web"
 	cp $S/reset-portal.ps1 "$d/"
 	conf_example "$d/server.conf.example"
 	cp $S/README.txt "$d/README.txt"
-	(cd "$TMP" && zip -qr "$OLDPWD/$DIST/gundil-update-server-$VERSION-windows-$name.zip" \
-		"gundil-update-server-$VERSION-windows-$name")
+	(cd "$TMP" && zip -qr "$OLDPWD/$DIST/gundil-intercom-update-server-$VERSION-windows-$name.zip" \
+		"gundil-intercom-update-server-$VERSION-windows-$name")
 done
 
 # The admin tools on their own (deploy from your computer).
-d="$TMP/gundil-update-server-$VERSION-tools"
+d="$TMP/gundil-intercom-update-server-$VERSION-tools"
 mkdir -p "$d"
 tools "$d"
 cp $S/reset-portal.ps1 "$d/"
 cp -r web "$d/web"
-(cd "$TMP" && zip -qr "$OLDPWD/$DIST/gundil-update-server-$VERSION-tools.zip" "gundil-update-server-$VERSION-tools")
+(cd "$TMP" && zip -qr "$OLDPWD/$DIST/gundil-intercom-update-server-$VERSION-tools.zip" "gundil-intercom-update-server-$VERSION-tools")
 ls -la "$DIST"

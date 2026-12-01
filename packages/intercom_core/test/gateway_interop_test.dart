@@ -24,7 +24,7 @@ Future<String?> buildGateway(Directory tmp) async {
   final given = Platform.environment['GUNDIL_GATEWAY_BIN'];
   if (given != null && given.isNotEmpty) return given;
   try {
-    final out = '${tmp.path}/gundil-gateway';
+    final out = '${tmp.path}/gundil-intercom-gateway';
     final r = await Process.run(
       'go',
       ['build', '-o', out, '.'],

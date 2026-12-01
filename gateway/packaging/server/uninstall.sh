@@ -1,5 +1,5 @@
 #!/bin/sh
-# Removes the Gundil update server from a server over SSH, from this
+# Removes the Gundil Intercom update server from a server over SSH, from this
 # computer: a Linux box (systemd), an OpenWrt router (with its LuCI page) or
 # a Windows PC (OpenSSH server; an administrator account). The opposite of
 # deploy.sh.
@@ -11,8 +11,8 @@
 #                                             admin account and settings
 #   -y, --yes      don't ask before removing
 #
-# Kept without --purge: the data folder (Linux /var/lib/gundil-update-server,
-# OpenWrt /etc/gundil-update-server, Windows %ProgramData%\Gundil\update-server)
+# Kept without --purge: the data folder (Linux /var/lib/gundil-intercom-update-server,
+# OpenWrt /etc/gundil-intercom-update-server, Windows %ProgramData%\Gundil\update-server)
 # with the server key, and the settings, so deploying again brings back the
 # same server code. A gateway on the same device is not touched.
 # Runs on Linux, macOS, WSL or Git Bash.
@@ -63,10 +63,10 @@ case "$KIND" in
 openwrt)
 	remote "set -u
 		if command -v apk >/dev/null; then PM=apk; else PM=opkg; fi
-		d=\$(uci -q get gundil-update.main.data_dir || true) # Before the package goes.
-		[ -x /etc/init.d/gundil-update-server ] && { /etc/init.d/gundil-update-server stop; /etc/init.d/gundil-update-server disable; } 2>/dev/null
+		d=\$(uci -q get gundil-intercom-update-server.main.data_dir || true) # Before the package goes.
+		[ -x /etc/init.d/gundil-intercom-update-server ] && { /etc/init.d/gundil-intercom-update-server stop; /etc/init.d/gundil-intercom-update-server disable; } 2>/dev/null
 		found=0
-		for p in luci-app-gundil-update-server gundil-update-server; do
+		for p in luci-app-gundil-intercom-update-server gundil-intercom-update-server; do
 			if [ \$PM = apk ]; then
 				apk info -e \$p >/dev/null 2>&1 && { apk del \$p; found=1; }
 			else
@@ -74,45 +74,45 @@ openwrt)
 			fi
 		done
 		[ \$found = 1 ] && echo 'Removed the packages.' || echo 'The update server was not installed.'
-		rm -rf /var/etc/gundil-update-server.conf /www/gundil-update-server
+		rm -rf /var/etc/gundil-intercom-update-server.conf /www/gundil-intercom-update-server
 		if [ $PURGE = 1 ]; then
-			rm -rf /etc/gundil-update-server /etc/config/gundil-update /etc/config/gundil-update-opkg /etc/config/gundil-update.apk-new
-			case \"\$d\" in /etc/gundil-update-server|'') ;; *) echo \"Kept the data folder you chose, \$d: delete it by hand if you like.\" ;; esac
+			rm -rf /etc/gundil-intercom-update-server /etc/config/gundil-intercom-update-server /etc/config/gundil-intercom-update-server-opkg /etc/config/gundil-intercom-update-server.apk-new
+			case \"\$d\" in /etc/gundil-intercom-update-server|'') ;; *) echo \"Kept the data folder you chose, \$d: delete it by hand if you like.\" ;; esac
 			echo 'Deleted the data and settings.'
 		else
-			echo 'Kept the data (server key, devices, versions) in the data folder and the settings in /etc/config/gundil-update.'
+			echo 'Kept the data (server key, devices, versions) in the data folder and the settings in /etc/config/gundil-intercom-update-server.'
 		fi
 		rm -f /tmp/luci-indexcache* 2>/dev/null; true"
 	;;
 linux)
 	say "Removing (asks for the sudo password if needed)"
 	ssh -t "$TARGET" "set -u
-		sudo systemctl disable --now gundil-update-server 2>/dev/null || true
-		if [ -e /etc/systemd/system/gundil-update-server.service ] || [ -d /opt/gundil-update-server ]; then
+		sudo systemctl disable --now gundil-intercom-update-server 2>/dev/null || true
+		if [ -e /etc/systemd/system/gundil-intercom-update-server.service ] || [ -d /opt/gundil-intercom-update-server ]; then
 			echo 'Removed the service and the program.'
 		else
 			echo 'The update server was not installed.'
 		fi
-		sudo rm -f /etc/systemd/system/gundil-update-server.service /usr/local/bin/gundil-update-server \
+		sudo rm -f /etc/systemd/system/gundil-intercom-update-server.service /usr/local/bin/gundil-intercom-update-server \
 			/usr/local/sbin/gundil-reset-portal
-		sudo rm -rf /opt/gundil-update-server
+		sudo rm -rf /opt/gundil-intercom-update-server
 		sudo systemctl daemon-reload
 		if [ $PURGE = 1 ]; then
-			sudo rm -rf /var/lib/gundil-update-server /etc/gundil-update-server.conf
-			sudo userdel gundil-update 2>/dev/null || true
+			sudo rm -rf /var/lib/gundil-intercom-update-server /etc/gundil-intercom-update-server.conf
+			sudo userdel gundil-intercom-update-server 2>/dev/null || true
 			echo 'Deleted the data and settings.'
 		else
-			echo 'Kept the data (server key, devices, versions) in /var/lib/gundil-update-server and the settings in /etc/gundil-update-server.conf.'
+			echo 'Kept the data (server key, devices, versions) in /var/lib/gundil-intercom-update-server and the settings in /etc/gundil-intercom-update-server.conf.'
 		fi"
 	;;
 windows)
 	remote 'powershell -NoProfile -ExecutionPolicy Bypass -Command "
-		$d=''C:\Program Files\Gundil Update Server''; $exe=Join-Path $d ''gundil-update-server.exe'';
+		$d=''C:\Program Files\Gundil Intercom Update Server''; $exe=Join-Path $d ''gundil-intercom-update-server.exe'';
 		$g=Join-Path $env:ProgramData ''Gundil'';
-		if (Get-Service GundilUpdateServer -ErrorAction SilentlyContinue) {
-			if (Test-Path $exe) { & $exe uninstall } else { Stop-Service GundilUpdateServer -ErrorAction SilentlyContinue; sc.exe delete GundilUpdateServer | Out-Null };
-			Write-Host ''Removed the GundilUpdateServer service.'' }
-		else { Write-Host ''The GundilUpdateServer service was not installed.'' };
+		if (Get-Service GundilIntercomUpdateServer -ErrorAction SilentlyContinue) {
+			if (Test-Path $exe) { & $exe uninstall } else { Stop-Service GundilIntercomUpdateServer -ErrorAction SilentlyContinue; sc.exe delete GundilIntercomUpdateServer | Out-Null };
+			Write-Host ''Removed the GundilIntercomUpdateServer service.'' }
+		else { Write-Host ''The GundilIntercomUpdateServer service was not installed.'' };
 		Start-Sleep 1;
 		Remove-Item -Recurse -Force $d -ErrorAction SilentlyContinue;
 		if (Test-Path $d) { Write-Host (''Could not delete '' + $d + '' (in use?); delete it by hand.'') } else { Write-Host (''Deleted '' + $d) };

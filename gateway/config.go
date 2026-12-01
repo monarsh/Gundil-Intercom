@@ -40,7 +40,7 @@ func defaultConfigPath() string {
 	if runtime.GOOS == "windows" {
 		return filepath.Join(programData(), "Gundil", "gateway.conf")
 	}
-	return "/etc/gundil-gateway.conf"
+	return "/etc/gundil-intercom-gateway.conf"
 }
 
 func defaultStatePath() string {
@@ -48,9 +48,9 @@ func defaultStatePath() string {
 	case runtime.GOOS == "windows":
 		return filepath.Join(programData(), "Gundil", "gateway-state.json")
 	case fileExists("/etc/openwrt_release"):
-		return "/etc/gundil-gateway/state.json" // Kept across reboots.
+		return "/etc/gundil-intercom-gateway/state.json" // Kept across reboots.
 	default:
-		return "/var/lib/gundil-gateway/state.json"
+		return "/var/lib/gundil-intercom-gateway/state.json"
 	}
 }
 

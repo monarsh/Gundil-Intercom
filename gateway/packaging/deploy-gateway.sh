@@ -1,5 +1,5 @@
 #!/bin/sh
-# Deploys gundil-gateway from this computer to a device over SSH: an OpenWrt
+# Deploys gundil-intercom-gateway from this computer to a device over SSH: an OpenWrt
 # router (opkg or apk; with the LuCI page when the router has LuCI), a Linux
 # box (x86_64, Raspberry Pi, Orange Pi; systemd), or a Windows PC (with the
 # OpenSSH server; run as an administrator account).
@@ -149,7 +149,7 @@ say "$KIND device ($INFO)"
 # ------------------------------------------------------------- the package
 find_local() { # name-suffix -> path of a local file of $VERSION
 	for dir in "$HERE" .; do
-		for f in "$dir/app-gundil-gateway-$VERSION-$1" "$dir/gundil-gateway-$VERSION-$1"; do
+		for f in "$dir/app-gundil-intercom-gateway-$VERSION-$1" "$dir/gundil-intercom-gateway-$VERSION-$1"; do
 			[ -f "$f" ] && { echo "$f"; return 0; }
 		done
 	done
@@ -162,8 +162,8 @@ fetch() { # name -> downloaded path
 resolve_version
 [ -n "$PKG" ] || PKG=$(find_local "$VARIANT")
 if [ -z "$PKG" ]; then
-	say "Downloading gundil-gateway $VERSION ($VARIANT)"
-	PKG=$(fetch "app-gundil-gateway-$VERSION-$VARIANT") || { echo "No such file in release v$VERSION"; exit 1; }
+	say "Downloading gundil-intercom-gateway $VERSION ($VARIANT)"
+	PKG=$(fetch "app-gundil-intercom-gateway-$VERSION-$VARIANT") || { echo "No such file in release v$VERSION"; exit 1; }
 fi
 say "Package: $(basename "$PKG")"
 
@@ -171,87 +171,87 @@ say "Package: $(basename "$PKG")"
 case "$KIND" in
 openwrt)
 	say "Uploading and installing"
-	remote "cat > /tmp/gundil-gateway.$EXT" < "$PKG"
+	remote "cat > /tmp/gundil-intercom-gateway.$EXT" < "$PKG"
 	if [ "$PM" = apk ]; then
-		remote "apk add --allow-untrusted /tmp/gundil-gateway.$EXT; rm -f /tmp/gundil-gateway.$EXT"
+		remote "apk add --allow-untrusted /tmp/gundil-intercom-gateway.$EXT; rm -f /tmp/gundil-intercom-gateway.$EXT"
 	else
-		remote "opkg install --force-reinstall /tmp/gundil-gateway.$EXT; rm -f /tmp/gundil-gateway.$EXT"
+		remote "opkg install --force-reinstall /tmp/gundil-intercom-gateway.$EXT; rm -f /tmp/gundil-intercom-gateway.$EXT"
 	fi
 	if remote 'test -d /www/luci-static/resources/view' 2>/dev/null; then
 		LPKG=$(find_local "$FAM-luci.$EXT")
-		[ -n "$LPKG" ] || LPKG=$(fetch "app-gundil-gateway-$VERSION-$FAM-luci.$EXT" 2>/dev/null) || LPKG=
+		[ -n "$LPKG" ] || LPKG=$(fetch "app-gundil-intercom-gateway-$VERSION-$FAM-luci.$EXT" 2>/dev/null) || LPKG=
 		if [ -n "$LPKG" ]; then
-			say "Installing the LuCI page (Services > Gundil gateway)"
-			remote "cat > /tmp/gundil-gateway-luci.$EXT" < "$LPKG"
+			say "Installing the LuCI page (Services > Gundil Intercom gateway)"
+			remote "cat > /tmp/gundil-intercom-gateway-luci.$EXT" < "$LPKG"
 			if [ "$PM" = apk ]; then
-				remote "apk add --allow-untrusted /tmp/gundil-gateway-luci.$EXT; rm -f /tmp/gundil-gateway-luci.$EXT"
+				remote "apk add --allow-untrusted /tmp/gundil-intercom-gateway-luci.$EXT; rm -f /tmp/gundil-intercom-gateway-luci.$EXT"
 			else
-				remote "opkg install --force-reinstall /tmp/gundil-gateway-luci.$EXT; rm -f /tmp/gundil-gateway-luci.$EXT"
+				remote "opkg install --force-reinstall /tmp/gundil-intercom-gateway-luci.$EXT; rm -f /tmp/gundil-intercom-gateway-luci.$EXT"
 			fi
 		fi
 	fi
 	if [ -s "$SET" ]; then
 		say "Saving the settings"
-		remote 'umask 077; cat > /tmp/gundil-gateway.set' < "$SET"
-		remote 'while IFS="=" read -r k v; do uci set "gundil.main.$k=$v"; done < /tmp/gundil-gateway.set;
-			rm -f /tmp/gundil-gateway.set; uci commit gundil'
+		remote 'umask 077; cat > /tmp/gundil-intercom-gateway.set' < "$SET"
+		remote 'while IFS="=" read -r k v; do uci set "gundil-intercom-gateway.main.$k=$v"; done < /tmp/gundil-intercom-gateway.set;
+			rm -f /tmp/gundil-intercom-gateway.set; uci commit gundil-intercom-gateway'
 	fi
-	remote '/etc/init.d/gundil-gateway enable; /etc/init.d/gundil-gateway restart; sleep 3;
-		logread -e gundil-gateway | tail -n 10'
-	[ "$CHECK" = 0 ] || { say "Network check (about 10 s)"; remote 'gundil-gateway --check --config=/var/etc/gundil-gateway.conf' || true; }
+	remote '/etc/init.d/gundil-intercom-gateway enable; /etc/init.d/gundil-intercom-gateway restart; sleep 3;
+		logread -e gundil-intercom-gateway | tail -n 10'
+	[ "$CHECK" = 0 ] || { say "Network check (about 10 s)"; remote 'gundil-intercom-gateway --check --config=/var/etc/gundil-intercom-gateway.conf' || true; }
 	;;
 linux)
 	say "Uploading and installing (asks for the sudo password if needed)"
-	remote 'cat > /tmp/gundil-gateway.tar.gz' < "$PKG"
-	remote 'umask 077; cat > /tmp/gundil-gateway.set' < "$SET"
-	ssh -t "$TARGET" 'set -e; d=$(mktemp -d); tar -C "$d" -xzf /tmp/gundil-gateway.tar.gz;
-		cd "$d"/gundil-gateway-*; sudo ./install.sh >/dev/null;
-		C=/etc/gundil-gateway.conf
-		if [ -s /tmp/gundil-gateway.set ]; then
+	remote 'cat > /tmp/gundil-intercom-gateway.tar.gz' < "$PKG"
+	remote 'umask 077; cat > /tmp/gundil-intercom-gateway.set' < "$SET"
+	ssh -t "$TARGET" 'set -e; d=$(mktemp -d); tar -C "$d" -xzf /tmp/gundil-intercom-gateway.tar.gz;
+		cd "$d"/gundil-intercom-gateway-*; sudo ./install.sh >/dev/null;
+		C=/etc/gundil-intercom-gateway.conf
+		if [ -s /tmp/gundil-intercom-gateway.set ]; then
 			while IFS="=" read -r k v; do
 				[ "$k" = share_cameras ] && { [ "$v" = 1 ] && v=true || v=false; }
 				sudo sh -c "grep -v -E \"^#? *$k *=\" $C > $C.new; printf \"%s = %s\\n\" \"\$0\" \"\$1\" >> $C.new; cat $C.new > $C; rm -f $C.new" "$k" "$v"
-			done < /tmp/gundil-gateway.set
+			done < /tmp/gundil-intercom-gateway.set
 		fi
-		rm -rf "$d" /tmp/gundil-gateway.tar.gz /tmp/gundil-gateway.set
+		rm -rf "$d" /tmp/gundil-intercom-gateway.tar.gz /tmp/gundil-intercom-gateway.set
 		keyed=0; sudo grep -Eq "^(password *= *.{10,}|home_key *= *[^ ]+)" $C && keyed=1
 		web=1; sudo grep -Eq "^ *web *= *(off|false|no|0) *$" $C && web=0
 		if [ $keyed = 0 ] && [ $web = 0 ]; then
 			echo "Not started: no intercom password or home key yet. Run again with --home-key or --password."
 			exit 3
 		fi
-		sudo systemctl enable gundil-gateway >/dev/null 2>&1; sudo systemctl restart gundil-gateway; sleep 3
-		sudo journalctl -u gundil-gateway -n 10 --no-pager
+		sudo systemctl enable gundil-intercom-gateway >/dev/null 2>&1; sudo systemctl restart gundil-intercom-gateway; sleep 3
+		sudo journalctl -u gundil-intercom-gateway -n 10 --no-pager
 		if [ $web = 1 ]; then
 			port=$(sudo sed -n "s/^ *web_listen *= *.*:\([0-9]*\) *$/\1/p" $C | tail -n 1)
 			echo "Web page: http://$(hostname -I 2>/dev/null | awk "{print \$1}"):${port:-8781} (from the local network)"
-			P=/var/lib/gundil-gateway/web-initial-password.txt
+			P=/var/lib/gundil-intercom-gateway/web-initial-password.txt
 			sudo test -f $P && echo "Sign in as \"admin\" with the one-time password: $(sudo cat $P)" || true
 		fi
 		[ $keyed = 1 ] || { echo "Set the intercom password or the home key on the web page (or run again with --home-key)."; exit 4; }'
-	[ "$CHECK" = 0 ] || { say "Network check (about 10 s)"; ssh -t "$TARGET" 'sudo gundil-gateway --check --config=/etc/gundil-gateway.conf' || true; }
+	[ "$CHECK" = 0 ] || { say "Network check (about 10 s)"; ssh -t "$TARGET" 'sudo gundil-intercom-gateway --check --config=/etc/gundil-intercom-gateway.conf' || true; }
 	;;
 windows)
 	say "Uploading and installing (the SSH account must be an administrator)"
-	scp -q "$PKG" "$TARGET:gundil-gateway.zip"
-	scp -q "$SET" "$TARGET:gundil-gateway.set"
+	scp -q "$PKG" "$TARGET:gundil-intercom-gateway.zip"
+	scp -q "$SET" "$TARGET:gundil-intercom-gateway.set"
 	remote 'powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference=''Stop'';
-		$d=''C:\Program Files\Gundil Gateway''; $exe=Join-Path $d ''gundil-gateway.exe'';
+		$d=''C:\Program Files\Gundil Intercom Gateway''; $exe=Join-Path $d ''gundil-intercom-gateway.exe'';
 		$c=Join-Path $env:ProgramData ''Gundil\gateway.conf'';
-		$s=Get-Service GundilGateway -ErrorAction SilentlyContinue; if ($s) { Stop-Service GundilGateway };
+		$s=Get-Service GundilIntercomGateway -ErrorAction SilentlyContinue; if ($s) { Stop-Service GundilIntercomGateway };
 		$t=Join-Path $env:TEMP ''ggw''; Remove-Item -Recurse -Force $t -ErrorAction SilentlyContinue;
-		Expand-Archive -Force gundil-gateway.zip $t;
+		Expand-Archive -Force gundil-intercom-gateway.zip $t;
 		$src=(Get-ChildItem $t -Directory)[0].FullName;
 		New-Item -ItemType Directory -Force $d | Out-Null; Copy-Item -Recurse -Force (Join-Path $src ''*'') $d;
-		Remove-Item gundil-gateway.zip;
+		Remove-Item gundil-intercom-gateway.zip;
 		if (-not (Test-Path $c)) { & $exe install | Out-Null };
-		$set=Get-Content gundil-gateway.set -ErrorAction SilentlyContinue; Remove-Item gundil-gateway.set;
+		$set=Get-Content gundil-intercom-gateway.set -ErrorAction SilentlyContinue; Remove-Item gundil-intercom-gateway.set;
 		if ($set) { $lines=@(Get-Content $c);
 			foreach ($kv in $set) { $i=$kv.IndexOf(''=''); $k=$kv.Substring(0,$i); $v=$kv.Substring($i+1);
 				if ($k -eq ''share_cameras'') { if ($v -eq ''1'') { $v=''true'' } else { $v=''false'' } };
 				$lines=@($lines | Where-Object { $_ -notmatch (''^#?\s*''+$k+''\s*='') }) + (''{0} = {1}'' -f $k,$v) };
 			Set-Content -Path $c -Value $lines };
-		if ($s) { Start-Service GundilGateway; Write-Host ''Restarted the GundilGateway service.'' }
+		if ($s) { Start-Service GundilIntercomGateway; Write-Host ''Restarted the GundilIntercomGateway service.'' }
 		else { & $exe install };
 		if ('"$CHECK"' -eq 1) { Write-Host ''Network check (about 10 s)''; & $exe --check --config=$c }"'
 	;;

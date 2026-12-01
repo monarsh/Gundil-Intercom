@@ -1,5 +1,5 @@
 #!/bin/sh
-# Deploys the Gundil update server (back end + web front end) from this
+# Deploys the Gundil Intercom update server (back end + web front end) from this
 # computer to a server over SSH: a Linux box (x86_64, Raspberry Pi, Orange
 # Pi; systemd), an OpenWrt router (opkg or apk), or a Windows PC (with the
 # OpenSSH server; run as an administrator account).
@@ -107,11 +107,11 @@ if [ "$WEB_ONLY" = 1 ]; then
 	say "Copying the web page files"
 	case "$KIND" in
 	linux)
-		tar -C "$WEB" -czf - . | remote 'sudo sh -c "mkdir -p /opt/gundil-update-server/web && tar -C /opt/gundil-update-server/web -xzf - && chmod -R a+rX /opt/gundil-update-server/web"' ;;
+		tar -C "$WEB" -czf - . | remote 'sudo sh -c "mkdir -p /opt/gundil-intercom-update-server/web && tar -C /opt/gundil-intercom-update-server/web -xzf - && chmod -R a+rX /opt/gundil-intercom-update-server/web"' ;;
 	openwrt)
-		tar -C "$WEB" -czf - . | remote 'mkdir -p /www/gundil-update-server && tar -C /www/gundil-update-server -xzf -' ;;
+		tar -C "$WEB" -czf - . | remote 'mkdir -p /www/gundil-intercom-update-server && tar -C /www/gundil-intercom-update-server -xzf -' ;;
 	windows)
-		scp -r -q "$WEB/." "$TARGET:C:/Program Files/Gundil Update Server/web/" ;;
+		scp -r -q "$WEB/." "$TARGET:C:/Program Files/Gundil Intercom Update Server/web/" ;;
 	esac
 	say "Done (no restart needed; reload the page)."
 	exit 0
@@ -121,13 +121,13 @@ fi
 resolve_version
 if [ -z "$PKG" ]; then
 	for dir in "$HERE" .; do
-		for f in "$dir/server-gundil-update-server-$VERSION-$VARIANT" "$dir/gundil-update-server-$VERSION-$VARIANT"; do
+		for f in "$dir/server-gundil-intercom-update-server-$VERSION-$VARIANT" "$dir/gundil-intercom-update-server-$VERSION-$VARIANT"; do
 			[ -f "$f" ] && { PKG=$f; break 2; }
 		done
 	done
 fi
 if [ -z "$PKG" ]; then
-	NAME=server-gundil-update-server-$VERSION-$VARIANT
+	NAME=server-gundil-intercom-update-server-$VERSION-$VARIANT
 	PKG=${TMPDIR:-/tmp}/$NAME
 	say "Downloading $NAME"
 	curl -fL --progress-bar -o "$PKG" "https://github.com/$REPO/releases/download/v$VERSION/$NAME"
@@ -137,21 +137,21 @@ say "Package: $(basename "$PKG")"
 case "$KIND" in
 linux)
 	say "Uploading and installing (asks for the sudo password if needed)"
-	remote 'cat > /tmp/gundil-update-server.tar.gz' < "$PKG"
-	ssh -t "$TARGET" 'set -e; d=$(mktemp -d); tar -C "$d" -xzf /tmp/gundil-update-server.tar.gz;
-		cd "$d"/gundil-update-server-*; sudo ./install.sh; rm -rf "$d" /tmp/gundil-update-server.tar.gz'
+	remote 'cat > /tmp/gundil-intercom-update-server.tar.gz' < "$PKG"
+	ssh -t "$TARGET" 'set -e; d=$(mktemp -d); tar -C "$d" -xzf /tmp/gundil-intercom-update-server.tar.gz;
+		cd "$d"/gundil-intercom-update-server-*; sudo ./install.sh; rm -rf "$d" /tmp/gundil-intercom-update-server.tar.gz'
 	;;
 openwrt)
 	say "Uploading and installing"
-	remote "cat > /tmp/gundil-update-server.$EXT" < "$PKG"
+	remote "cat > /tmp/gundil-intercom-update-server.$EXT" < "$PKG"
 	if [ "$PM" = apk ]; then
-		remote "apk add --allow-untrusted /tmp/gundil-update-server.$EXT"
+		remote "apk add --allow-untrusted /tmp/gundil-intercom-update-server.$EXT"
 	else
-		remote "opkg install --force-reinstall /tmp/gundil-update-server.$EXT"
+		remote "opkg install --force-reinstall /tmp/gundil-intercom-update-server.$EXT"
 	fi
 	# The LuCI page too, when the router has LuCI.
 	if remote 'test -d /www/luci-static/resources/view' 2>/dev/null; then
-		LNAME=gundil-update-server-$VERSION-$FAM-luci.$EXT
+		LNAME=gundil-intercom-update-server-$VERSION-$FAM-luci.$EXT
 		LPKG=
 		for dir in "$HERE" .; do
 			for f in "$dir/server-$LNAME" "$dir/$LNAME"; do [ -f "$f" ] && { LPKG=$f; break 2; }; done
@@ -161,31 +161,31 @@ openwrt)
 			curl -fsSL -o "$LPKG" "https://github.com/$REPO/releases/download/v$VERSION/server-$LNAME" || LPKG=
 		fi
 		if [ -n "$LPKG" ]; then
-			say "Installing the LuCI page (Services > Gundil update server)"
-			remote "cat > /tmp/gundil-update-server-luci.$EXT" < "$LPKG"
+			say "Installing the LuCI page (Services > Gundil Intercom update server)"
+			remote "cat > /tmp/gundil-intercom-update-server-luci.$EXT" < "$LPKG"
 			if [ "$PM" = apk ]; then
-				remote "apk add --allow-untrusted /tmp/gundil-update-server-luci.$EXT; rm -f /tmp/gundil-update-server-luci.$EXT"
+				remote "apk add --allow-untrusted /tmp/gundil-intercom-update-server-luci.$EXT; rm -f /tmp/gundil-intercom-update-server-luci.$EXT"
 			else
-				remote "opkg install --force-reinstall /tmp/gundil-update-server-luci.$EXT; rm -f /tmp/gundil-update-server-luci.$EXT"
+				remote "opkg install --force-reinstall /tmp/gundil-intercom-update-server-luci.$EXT; rm -f /tmp/gundil-intercom-update-server-luci.$EXT"
 			fi
 		fi
 	fi
-	remote "rm -f /tmp/gundil-update-server.$EXT; /etc/init.d/gundil-update-server enable; /etc/init.d/gundil-update-server restart; sleep 2;
-		logread -e gundil-update-server | tail -n 12;
-		[ -f /etc/gundil-update-server/initial-password.txt ] && echo \"One-time password: \$(cat /etc/gundil-update-server/initial-password.txt)\" || true"
+	remote "rm -f /tmp/gundil-intercom-update-server.$EXT; /etc/init.d/gundil-intercom-update-server enable; /etc/init.d/gundil-intercom-update-server restart; sleep 2;
+		logread -e gundil-intercom-update-server | tail -n 12;
+		[ -f /etc/gundil-intercom-update-server/initial-password.txt ] && echo \"One-time password: \$(cat /etc/gundil-intercom-update-server/initial-password.txt)\" || true"
 	;;
 windows)
 	say "Uploading and installing (the SSH account must be an administrator)"
-	scp -q "$PKG" "$TARGET:gundil-update-server.zip"
+	scp -q "$PKG" "$TARGET:gundil-intercom-update-server.zip"
 	remote 'powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference=''Stop'';
-		$d=''C:\Program Files\Gundil Update Server'';
-		$s=Get-Service GundilUpdateServer -ErrorAction SilentlyContinue; if ($s) { Stop-Service GundilUpdateServer };
+		$d=''C:\Program Files\Gundil Intercom Update Server'';
+		$s=Get-Service GundilIntercomUpdateServer -ErrorAction SilentlyContinue; if ($s) { Stop-Service GundilIntercomUpdateServer };
 		$t=Join-Path $env:TEMP ''gus''; Remove-Item -Recurse -Force $t -ErrorAction SilentlyContinue;
-		Expand-Archive -Force gundil-update-server.zip $t;
+		Expand-Archive -Force gundil-intercom-update-server.zip $t;
 		$src=(Get-ChildItem $t -Directory)[0].FullName;
 		New-Item -ItemType Directory -Force $d | Out-Null; Copy-Item -Recurse -Force (Join-Path $src ''*'') $d;
-		Remove-Item gundil-update-server.zip;
-		if ($s) { Start-Service GundilUpdateServer } else { & (Join-Path $d ''gundil-update-server.exe'') install };
+		Remove-Item gundil-intercom-update-server.zip;
+		if ($s) { Start-Service GundilIntercomUpdateServer } else { & (Join-Path $d ''gundil-intercom-update-server.exe'') install };
 		Start-Sleep 2;
 		$p=Join-Path $env:ProgramData ''Gundil\update-server\initial-password.txt'';
 		if (Test-Path $p) { Write-Host (''One-time password: '' + (Get-Content $p)) }"'

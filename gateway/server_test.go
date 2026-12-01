@@ -211,7 +211,7 @@ func TestApiNeedsThePageHeader(t *testing.T) {
 	resp, _ = wt.c.Get(wt.ts.URL + "/")
 	b, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
-	if !strings.Contains(string(b), "Gundil Update Server") || resp.Header.Get("Content-Security-Policy") == "" {
+	if !strings.Contains(string(b), "Gundil Intercom Update Server") || resp.Header.Get("Content-Security-Policy") == "" {
 		t.Fatal("page not served with its headers")
 	}
 }
@@ -221,7 +221,7 @@ func TestPolicyAndDecisions(t *testing.T) {
 	wt.signIn()
 	// Two versions uploaded as files.
 	for _, name := range []string{"app-Gundil_Intercom-1.9.1-android-arm64-v8a.apk",
-		"Gundil_Intercom-1.9.0-android-arm64-v8a.apk", "app-gundil-gateway-1.9.1-linux-arm64.tar.gz"} {
+		"Gundil_Intercom-1.9.0-android-arm64-v8a.apk", "app-gundil-intercom-gateway-1.9.1-linux-arm64.tar.gz"} {
 		var buf bytes.Buffer
 		mw := multipart.NewWriter(&buf)
 		fw, _ := mw.CreateFormFile("files", name)
@@ -352,7 +352,7 @@ func TestServerCode(t *testing.T) {
 	if _, err := parseUpdateCode(bad); err == nil {
 		t.Fatal("typo not caught")
 	}
-	if p, v := packageOf("server-gundil-update-server-1.9.1-linux-arm64.tar.gz"); p != "" || v != "" {
+	if p, v := packageOf("server-gundil-intercom-update-server-1.9.1-linux-arm64.tar.gz"); p != "" || v != "" {
 		t.Fatal("the server's own file is not an app package")
 	}
 	if p, v := packageOf("app-gundil-intercom-1.9.1-x86_64.AppImage"); p != "appimage-x86_64" || v != "1.9.1" {

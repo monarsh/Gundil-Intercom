@@ -1,14 +1,14 @@
 {
-	"admin/services/gundil-gateway": {
-		"title": "Gundil gateway",
+	"admin/services/gundil-intercom-gateway": {
+		"title": "Gundil Intercom gateway",
 		"order": 60,
 		"action": {
 			"type": "view",
-			"path": "gundil-gateway"
+			"path": "gundil-intercom-gateway"
 		},
 		"depends": {
-			"acl": [ "luci-app-gundil-gateway" ],
-			"uci": { "gundil": true }
+			"acl": [ "luci-app-gundil-intercom-gateway" ],
+			"uci": { "gundil-intercom-gateway": true }
 		}
 	}
 }

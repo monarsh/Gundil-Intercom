@@ -89,7 +89,7 @@ func installGatewayFile(archive string) error {
 		return err
 	}
 	exe, _ = filepath.EvalSymlinks(exe)
-	return installProgram(archive, "gundil-gateway", exe)
+	return installProgram(archive, "gundil-intercom-gateway", exe)
 }
 
 // installProgram puts program [name] (".exe" added on Windows) from
@@ -156,7 +156,7 @@ func extractOne(archive, name, dst string) error {
 }
 
 // extractDir copies the files under the folder [dir] (at any depth, e.g.
-// "gundil-update-server-1.2.3-linux-arm64/web/") of [archive] into [dst].
+// "gundil-intercom-update-server-1.2.3-linux-arm64/web/") of [archive] into [dst].
 func extractDir(archive, dir, dst string) (int, error) {
 	n := 0
 	err := walkArchive(archive, func(path string, r io.Reader) error {

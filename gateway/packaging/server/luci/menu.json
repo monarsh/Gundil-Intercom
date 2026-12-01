@@ -1,14 +1,14 @@
 {
-	"admin/services/gundil-update-server": {
-		"title": "Gundil update server",
+	"admin/services/gundil-intercom-update-server": {
+		"title": "Gundil Intercom update server",
 		"order": 61,
 		"action": {
 			"type": "view",
-			"path": "gundil-update-server"
+			"path": "gundil-intercom-update-server"
 		},
 		"depends": {
-			"acl": [ "luci-app-gundil-update-server" ],
-			"uci": { "gundil-update": true }
+			"acl": [ "luci-app-gundil-intercom-update-server" ],
+			"uci": { "gundil-intercom-update-server": true }
 		}
 	}
 }

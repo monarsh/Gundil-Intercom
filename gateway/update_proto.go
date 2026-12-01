@@ -1,6 +1,6 @@
 package main
 
-// Self-update protocol, shared by gundil-update-server and the update
+// Self-update protocol, shared by gundil-intercom-update-server and the update
 // clients (the app's update_client.dart, and this gateway's updater):
 //
 //   - The server has a static X25519 key. Its public half, written as a
@@ -130,14 +130,14 @@ var packageKinds = map[string]packageKind{
 	"linux-arm64":            {"linux", "gundil-intercom-%s-linux-arm64.tar.gz"},
 	"node-arm":               {"node", "gundil-intercom-node-%s-linux-arm.tar.gz"},
 	"node-arm64":             {"node", "gundil-intercom-node-%s-linux-arm64.tar.gz"},
-	"gateway-linux-x86_64":   {"gateway", "gundil-gateway-%s-linux-x86_64.tar.gz"},
-	"gateway-linux-arm64":    {"gateway", "gundil-gateway-%s-linux-arm64.tar.gz"},
-	"gateway-linux-armv7":    {"gateway", "gundil-gateway-%s-linux-armv7.tar.gz"},
-	"gateway-linux-armv6":    {"gateway", "gundil-gateway-%s-linux-armv6.tar.gz"},
-	"gateway-linux-mips":     {"gateway", "gundil-gateway-%s-linux-mips.tar.gz"},
-	"gateway-linux-mipsle":   {"gateway", "gundil-gateway-%s-linux-mipsle.tar.gz"},
-	"gateway-windows-x86_64": {"gateway", "gundil-gateway-%s-windows-x86_64.zip"},
-	"gateway-windows-arm64":  {"gateway", "gundil-gateway-%s-windows-arm64.zip"},
+	"gateway-linux-x86_64":   {"gateway", "gundil-intercom-gateway-%s-linux-x86_64.tar.gz"},
+	"gateway-linux-arm64":    {"gateway", "gundil-intercom-gateway-%s-linux-arm64.tar.gz"},
+	"gateway-linux-armv7":    {"gateway", "gundil-intercom-gateway-%s-linux-armv7.tar.gz"},
+	"gateway-linux-armv6":    {"gateway", "gundil-intercom-gateway-%s-linux-armv6.tar.gz"},
+	"gateway-linux-mips":     {"gateway", "gundil-intercom-gateway-%s-linux-mips.tar.gz"},
+	"gateway-linux-mipsle":   {"gateway", "gundil-intercom-gateway-%s-linux-mipsle.tar.gz"},
+	"gateway-windows-x86_64": {"gateway", "gundil-intercom-gateway-%s-windows-x86_64.zip"},
+	"gateway-windows-arm64":  {"gateway", "gundil-intercom-gateway-%s-windows-arm64.zip"},
 }
 
 // families, in the order the web page shows them.
@@ -148,7 +148,7 @@ var families = []struct{ ID, Name string }{
 	{"ios", "iPhone / iPad"},
 	{"linux", "Linux desktop (AppImage, tar.gz)"},
 	{"node", "Headless node (Raspberry Pi, Orange Pi)"},
-	{"gateway", "gundil-gateway (router, Pi, server)"},
+	{"gateway", "gundil-intercom-gateway (router, Pi, server)"},
 }
 
 func familyOf(pkg string) string { return packageKinds[pkg].family }

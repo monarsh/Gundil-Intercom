@@ -2,7 +2,7 @@ Gundil Intercom update server
 =============================
 
 Tells every Gundil Intercom (Android, Windows, Mac, Linux, iPhone, the
-headless node and gundil-gateway) which version to install, upgrade or
+headless node and gundil-intercom-gateway) which version to install, upgrade or
 downgrade, and hands out the files. It needs no public IP and no port
 forwarding: the apps reach it through public Nostr relays, STUN and UDP
 hole punching, like internet calls.
@@ -10,17 +10,17 @@ hole punching, like internet calls.
 Install
 -------
 Linux (PC, Raspberry Pi, Orange Pi; systemd):
-    tar xzf gundil-update-server-*-linux-<cpu>.tar.gz
-    cd gundil-update-server-*/ && sudo ./install.sh
-OpenWrt:     apk add --allow-untrusted gundil-update-server-*-openwrt25-<cpu>.apk
-             (older OpenWrt: opkg install gundil-update-server-*-openwrt-<cpu>.ipk)
-             LuCI page (Services > Gundil update server): add the -luci package too.
-Windows:     unzip, then as Administrator:  gundil-update-server.exe install
-AppImage:    chmod +x gundil-update-server-*.AppImage && ./gundil-update-server-*.AppImage
+    tar xzf gundil-intercom-update-server-*-linux-<cpu>.tar.gz
+    cd gundil-intercom-update-server-*/ && sudo ./install.sh
+OpenWrt:     apk add --allow-untrusted gundil-intercom-update-server-*-openwrt25-<cpu>.apk
+             (older OpenWrt: opkg install gundil-intercom-update-server-*-openwrt-<cpu>.ipk)
+             LuCI page (Services > Gundil Intercom update server): add the -luci package too.
+Windows:     unzip, then as Administrator:  gundil-intercom-update-server.exe install
+AppImage:    chmod +x gundil-intercom-update-server-*.AppImage && ./gundil-intercom-update-server-*.AppImage
 From your computer over SSH (any of the above):
              ./deploy.sh root@192.168.1.1     (the newest release;
              --version X.Y.Z for another one)
-It can share a machine with gundil-gateway (e.g. the same OpenWrt router):
+It can share a machine with gundil-intercom-gateway (e.g. the same OpenWrt router):
 separate programs, settings and data; only TCP 8780 (admin page) is fixed.
 
 First sign-in
@@ -67,8 +67,8 @@ server holding the key. Old server: Server tab > Export server key (asks
 for the admin password; the key is secret). New server: Server tab >
 Import a server key, then it restarts with the same code. Or on the
 command line (stop the server first):
-    gundil-update-server export-key            on the old machine
-    gundil-update-server import-key -          on the new one (paste it)
+    gundil-intercom-update-server export-key            on the old machine
+    gundil-intercom-update-server import-key -          on the new one (paste it)
 Devices, versions and policy stay behind: add the versions again on the
 new server; the devices check in by themselves.
 
@@ -90,8 +90,8 @@ A new server key cuts off every installed app until it gets the new code.
 
 Files
 -----
-Data: /var/lib/gundil-update-server (Linux), /etc/gundil-update-server
+Data: /var/lib/gundil-intercom-update-server (Linux), /etc/gundil-intercom-update-server
 (OpenWrt), %ProgramData%\Gundil\update-server (Windows),
-~/.local/share/gundil-update-server (AppImage). Settings (optional):
-/etc/gundil-update-server.conf, /etc/config/gundil-update (OpenWrt),
+~/.local/share/gundil-intercom-update-server (AppImage). Settings (optional):
+/etc/gundil-intercom-update-server.conf, /etc/config/gundil-intercom-update-server (OpenWrt),
 %ProgramData%\Gundil\update-server.conf (Windows).

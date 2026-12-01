@@ -5,8 +5,8 @@
 'require ui';
 'require poll';
 
-// LuCI page for gundil-gateway: Services → Gundil gateway.
-const helper = '/usr/libexec/gundil-gateway-luci';
+// LuCI page for gundil-intercom-gateway: Services → Gundil Intercom gateway.
+const helper = '/usr/libexec/gundil-intercom-gateway-luci';
 
 function run(cmd) {
 	return fs.exec(helper, [ cmd ]).then(function(r) {
@@ -42,7 +42,7 @@ return view.extend({
 	},
 
 	render: function(status) {
-		const m = new form.Map('gundil', _('Gundil gateway'),
+		const m = new form.Map('gundil-intercom-gateway', _('Gundil Intercom gateway'),
 			_('Lets the Gundil Intercom apps reach the cameras on this LAN from the internet, ' +
 			  'with STUN and UDP hole punching through public Nostr relays. No port forwarding needed. ' +
 			  'Everything is end-to-end encrypted with the intercom password or the home key.'));

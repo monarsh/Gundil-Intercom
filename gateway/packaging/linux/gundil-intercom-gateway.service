@@ -4,16 +4,16 @@ After=network-online.target
 Wants=network-online.target
 
 [Service]
-User=gundil-gateway
-ExecStart=/opt/gundil-gateway/gundil-gateway --config=/etc/gundil-gateway.conf
+User=gundil-intercom-gateway
+ExecStart=/opt/gundil-intercom-gateway/gundil-intercom-gateway --config=/etc/gundil-intercom-gateway.conf
 Restart=on-failure
 RestartSec=5
-StateDirectory=gundil-gateway
+StateDirectory=gundil-intercom-gateway
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true
 # Self-update replaces the program here; the web page saves the settings.
-ReadWritePaths=/opt/gundil-gateway /etc/gundil-gateway.conf
+ReadWritePaths=/opt/gundil-intercom-gateway /etc/gundil-intercom-gateway.conf
 
 [Install]
 WantedBy=multi-user.target

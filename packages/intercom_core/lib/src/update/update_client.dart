@@ -1,4 +1,4 @@
-/// Self-update: asks the update server (gundil-update-server, reached
+/// Self-update: asks the update server (gundil-intercom-update-server, reached
 /// through Nostr relays, STUN and UDP hole punching, see
 /// gateway/update_proto.go) which version this device should run, and
 /// downloads the file from the server or, when that fails, from GitHub.

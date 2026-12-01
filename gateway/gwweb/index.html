@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gundil Gateway</title>
+<title>Gundil Intercom Gateway</title>
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:,">
 </head>
 <body>
 <header id="top" hidden>
-  <div class="brand">Gundil Gateway</div>
+  <div class="brand">Gundil Intercom Gateway</div>
   <nav id="tabs">
     <button data-tab="status" class="on">Status</button>
     <button data-tab="settings">Settings</button>
@@ -22,7 +22,7 @@
 <main>
   <!-- Sign in -->
   <section id="v-login" class="card narrow" hidden>
-    <h1>Gundil Gateway</h1>
+    <h1>Gundil Intercom Gateway</h1>
     <p class="muted" id="login-note">Sign in as the admin.</p>
     <form id="f-login">
       <label>User name <input name="user" value="admin" autocomplete="username" readonly></label>
@@ -30,7 +30,7 @@
       <p class="error" id="login-error"></p>
       <button class="primary" type="submit">Sign in</button>
     </form>
-    <p class="muted small">After a new install or a reset, the one-time password is in the gateway's log (Linux: <code>journalctl -u gundil-gateway</code>; Windows: the Event Viewer) and in <code>web-initial-password.txt</code> next to its state file. Lost the password? Run <code>gundil-gateway reset-admin</code> on the device.</p>
+    <p class="muted small">After a new install or a reset, the one-time password is in the gateway's log (Linux: <code>journalctl -u gundil-intercom-gateway</code>; Windows: the Event Viewer) and in <code>web-initial-password.txt</code> next to its state file. Lost the password? Run <code>gundil-intercom-gateway reset-admin</code> on the device.</p>
   </section>
 
   <!-- Change password (forced after a new install) -->

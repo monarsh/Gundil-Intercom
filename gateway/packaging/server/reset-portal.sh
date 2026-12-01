@@ -25,32 +25,32 @@ if [ -n "$KEY" ] && [ -z "$YES" ]; then
 	[ "$ans" = y ] || [ "$ans" = Y ] || exit 1
 fi
 
-BIN=$(command -v gundil-update-server || echo /usr/bin/gundil-update-server)
+BIN=$(command -v gundil-intercom-update-server || echo /usr/bin/gundil-intercom-update-server)
 if [ -f /etc/openwrt_release ]; then
-	CONF=/var/etc/gundil-update-server.conf
-	/etc/init.d/gundil-update-server stop 2>/dev/null || true
+	CONF=/var/etc/gundil-intercom-update-server.conf
+	/etc/init.d/gundil-intercom-update-server stop 2>/dev/null || true
 	[ -f "$CONF" ] || CONF=/dev/null
 	"$BIN" --config="$CONF" $ALL $KEY reset-admin
-	/etc/init.d/gundil-update-server start
+	/etc/init.d/gundil-intercom-update-server start
 	sleep 2
 	echo
-	logread -e gundil-update-server | tail -n 8
+	logread -e gundil-intercom-update-server | tail -n 8
 else
-	CONF=/etc/gundil-update-server.conf
-	systemctl stop gundil-update-server
-	if id gundil-update >/dev/null 2>&1; then
+	CONF=/etc/gundil-intercom-update-server.conf
+	systemctl stop gundil-intercom-update-server
+	if id gundil-intercom-update-server >/dev/null 2>&1; then
 		# As the service user: it owns the program (Update replaces it), so
 		# root doesn't run it.
-		su -s /bin/sh gundil-update -c "\"$BIN\" --config=\"$CONF\" $ALL $KEY reset-admin"
+		su -s /bin/sh gundil-intercom-update-server -c "\"$BIN\" --config=\"$CONF\" $ALL $KEY reset-admin"
 	else
 		"$BIN" --config="$CONF" $ALL $KEY reset-admin
 	fi
-	systemctl start gundil-update-server
+	systemctl start gundil-intercom-update-server
 	sleep 2
 	echo
-	journalctl -u gundil-update-server --no-pager -n 20 | grep -E '\*\*\*' || true
+	journalctl -u gundil-intercom-update-server --no-pager -n 20 | grep -E '\*\*\*' || true
 fi
-for d in /var/lib/gundil-update-server /etc/gundil-update-server; do
+for d in /var/lib/gundil-intercom-update-server /etc/gundil-intercom-update-server; do
 	[ -f "$d/initial-password.txt" ] && echo "One-time password: $(cat "$d/initial-password.txt")"
 done
 echo "Sign in as \"admin\" with it; you'll be asked to choose a new password."

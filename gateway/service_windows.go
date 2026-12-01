@@ -15,7 +15,7 @@ import (
 )
 
 // serviceSpec: what the Windows service of this program is called and how
-// its configuration is checked (gundil-gateway or gundil-update-server).
+// its configuration is checked (gundil-intercom-gateway or gundil-intercom-update-server).
 type serviceSpec struct {
 	name, display, description, firewall string
 	template                             string // Written when there is no config yet.

@@ -1,13 +1,13 @@
 #!/bin/sh /etc/rc.common
 # Gundil Intercom gateway: cameras on this LAN reachable from the Gundil
-# apps over the internet. Settings: /etc/config/gundil (uci).
+# apps over the internet. Settings: /etc/config/gundil-intercom-gateway (uci).
 
 START=95
 STOP=10
 USE_PROCD=1
 
 start_service() {
-	config_load gundil
+	config_load gundil-intercom-gateway
 	local password home_key name share relays updates update_server extra_subnets
 	config_get password main password ''
 	config_get home_key main home_key ''
@@ -18,11 +18,11 @@ start_service() {
 	config_get_bool updates main updates 1
 	config_get update_server main update_server ''
 	if [ -z "$password" ] && [ -z "$home_key" ]; then
-		logger -t gundil-gateway "not started: set the intercom password (10+ characters) or the home key (pairing code from a paired app), in LuCI (Services > Gundil gateway) or: uci set gundil.main.home_key='GUNDIL-PAIR-...'; uci commit gundil"
+		logger -t gundil-intercom-gateway "not started: set the intercom password (10+ characters) or the home key (pairing code from a paired app), in LuCI (Services > Gundil Intercom gateway) or: uci set gundil-intercom-gateway.main.home_key='GUNDIL-PAIR-...'; uci commit gundil-intercom-gateway"
 		return 1
 	fi
 	if [ -n "$password" ] && [ ${#password} -lt 10 ]; then
-		logger -t gundil-gateway "not started: the intercom password must have 10+ characters"
+		logger -t gundil-intercom-gateway "not started: the intercom password must have 10+ characters"
 		return 1
 	fi
 	mkdir -p /var/etc
@@ -36,9 +36,9 @@ start_service() {
 		[ -n "$extra_subnets" ] && echo "extra_subnets = $extra_subnets"
 		[ "$updates" = 1 ] && echo "updates = true" || echo "updates = false"
 		[ -n "$update_server" ] && echo "update_server = $update_server"
-	} > /var/etc/gundil-gateway.conf
+	} > /var/etc/gundil-intercom-gateway.conf
 	procd_open_instance
-	procd_set_param command /usr/bin/gundil-gateway --config=/var/etc/gundil-gateway.conf
+	procd_set_param command /usr/bin/gundil-intercom-gateway --config=/var/etc/gundil-intercom-gateway.conf
 	procd_set_param respawn 3600 5 0
 	procd_set_param stdout 1
 	procd_set_param stderr 1
@@ -46,5 +46,5 @@ start_service() {
 }
 
 service_triggers() {
-	procd_add_reload_trigger gundil
+	procd_add_reload_trigger gundil-intercom-gateway
 }

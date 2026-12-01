@@ -30,22 +30,22 @@ STAGE="$S/tree"
 cat > "$S/gw-post-install" <<'X'
 #!/bin/sh
 [ -f /etc/openwrt_release ] || exit 0
-chmod 600 /etc/config/gundil 2>/dev/null
-/etc/init.d/gundil-gateway enable
+chmod 600 /etc/config/gundil-intercom-gateway 2>/dev/null
+/etc/init.d/gundil-intercom-gateway enable
 exit 0
 X
 cat > "$S/gw-post-upgrade" <<'X'
 #!/bin/sh
 [ -f /etc/openwrt_release ] || exit 0
-chmod 600 /etc/config/gundil 2>/dev/null
-/etc/init.d/gundil-gateway enabled && /etc/init.d/gundil-gateway restart
+chmod 600 /etc/config/gundil-intercom-gateway 2>/dev/null
+/etc/init.d/gundil-intercom-gateway enabled && /etc/init.d/gundil-intercom-gateway restart
 exit 0
 X
 cat > "$S/gw-pre-deinstall" <<'X'
 #!/bin/sh
 [ -f /etc/openwrt_release ] || exit 0
-/etc/init.d/gundil-gateway stop
-/etc/init.d/gundil-gateway disable
+/etc/init.d/gundil-intercom-gateway stop
+/etc/init.d/gundil-intercom-gateway disable
 exit 0
 X
 cat > "$S/luci-post-install" <<'X'
@@ -62,37 +62,37 @@ for name in aarch64 arm mipsel mips x86_64; do
 	[ -d "$t" ] || continue
 	# OpenWrt's own package database files (conffiles: kept by sysupgrade).
 	mkdir -p "$t/lib/apk/packages"
-	echo /etc/config/gundil > "$t/lib/apk/packages/gundil-gateway.conffiles"
+	echo /etc/config/gundil-intercom-gateway > "$t/lib/apk/packages/gundil-intercom-gateway.conffiles"
 	apk mkpkg \
-		--info "name:gundil-gateway" \
+		--info "name:gundil-intercom-gateway" \
 		--info "version:$APKV" \
 		--info "description:Lets the Gundil Intercom apps reach the cameras on this LAN over the internet (STUN + UDP hole punching, public Nostr relays). Static build for $name CPUs." \
 		--info "arch:noarch" \
 		--info "license:proprietary" \
-		--info "origin:gundil-gateway" \
+		--info "origin:gundil-intercom-gateway" \
 		--info "maintainer:Gundil Intercom" \
 		--script "post-install:$S/gw-post-install" \
 		--script "post-upgrade:$S/gw-post-upgrade" \
 		--script "pre-deinstall:$S/gw-pre-deinstall" \
 		--files "$t" \
-		--output "$DIST/gundil-gateway-$VERSION-openwrt25-$name.apk"
+		--output "$DIST/gundil-intercom-gateway-$VERSION-openwrt25-$name.apk"
 done
 
 t="$STAGE/luci"
 mkdir -p "$t/lib/apk/packages"
 apk mkpkg \
-	--info "name:luci-app-gundil-gateway" \
+	--info "name:luci-app-gundil-intercom-gateway" \
 	--info "version:$APKV" \
-	--info "description:LuCI page for gundil-gateway: Services, Gundil gateway (password or home key, sharing, status, network check, log)." \
+	--info "description:LuCI page for gundil-intercom-gateway: Services, Gundil Intercom gateway (password or home key, sharing, status, network check, log)." \
 	--info "arch:noarch" \
 	--info "license:proprietary" \
-	--info "origin:luci-app-gundil-gateway" \
+	--info "origin:luci-app-gundil-intercom-gateway" \
 	--info "maintainer:Gundil Intercom" \
-	--info "depends:gundil-gateway luci-base" \
+	--info "depends:gundil-intercom-gateway luci-base" \
 	--script "post-install:$S/luci-post-install" \
 	--script "post-upgrade:$S/luci-post-install" \
 	--files "$t" \
-	--output "$DIST/gundil-gateway-$VERSION-openwrt25-luci.apk"
+	--output "$DIST/gundil-intercom-gateway-$VERSION-openwrt25-luci.apk"
 
 # The update server (build-server.sh leaves its trees in build/apk-server).
 if [ -d build/apk-server ]; then
@@ -101,16 +101,16 @@ if [ -d build/apk-server ]; then
 	cat > "$S/srv-post-install" <<'X'
 #!/bin/sh
 [ -f /etc/openwrt_release ] || exit 0
-chmod 600 /etc/config/gundil-update 2>/dev/null
-/etc/init.d/gundil-update-server enable
-/etc/init.d/gundil-update-server restart
+chmod 600 /etc/config/gundil-intercom-update-server 2>/dev/null
+/etc/init.d/gundil-intercom-update-server enable
+/etc/init.d/gundil-intercom-update-server restart
 exit 0
 X
 	cat > "$S/srv-pre-deinstall" <<'X'
 #!/bin/sh
 [ -f /etc/openwrt_release ] || exit 0
-/etc/init.d/gundil-update-server stop
-/etc/init.d/gundil-update-server disable
+/etc/init.d/gundil-intercom-update-server stop
+/etc/init.d/gundil-intercom-update-server disable
 exit 0
 X
 	chmod 755 "$S"/srv-*
@@ -119,37 +119,37 @@ X
 		t="$S/server/$name"
 		[ -d "$t" ] || continue
 		mkdir -p "$t/lib/apk/packages"
-		echo /etc/config/gundil-update > "$t/lib/apk/packages/gundil-update-server.conffiles"
+		echo /etc/config/gundil-intercom-update-server > "$t/lib/apk/packages/gundil-intercom-update-server.conffiles"
 		apk mkpkg \
-			--info "name:gundil-update-server" \
+			--info "name:gundil-intercom-update-server" \
 			--info "version:$APKV" \
 			--info "description:Update server for Gundil Intercom (STUN + UDP hole punching, no public IP; admin web page on port 8780). Static build for $name CPUs." \
 			--info "arch:noarch" \
 			--info "license:proprietary" \
-			--info "origin:gundil-update-server" \
+			--info "origin:gundil-intercom-update-server" \
 			--info "maintainer:Gundil Intercom" \
 			--script "post-install:$S/srv-post-install" \
 			--script "post-upgrade:$S/srv-post-install" \
 			--script "pre-deinstall:$S/srv-pre-deinstall" \
 			--files "$t" \
-			--output "dist-server/gundil-update-server-$VERSION-openwrt25-$name.apk"
+			--output "dist-server/gundil-intercom-update-server-$VERSION-openwrt25-$name.apk"
 	done
 	t="$S/server/luci"
 	if [ -d "$t" ]; then
 		mkdir -p "$t/lib/apk/packages"
 		apk mkpkg \
-			--info "name:luci-app-gundil-update-server" \
+			--info "name:luci-app-gundil-intercom-update-server" \
 			--info "version:$APKV" \
-			--info "description:LuCI page for gundil-update-server: Services, Gundil update server (status, server code, admin page link, settings, log, restart, reset portal)." \
+			--info "description:LuCI page for gundil-intercom-update-server: Services, Gundil Intercom update server (status, server code, admin page link, settings, log, restart, reset portal)." \
 			--info "arch:noarch" \
 			--info "license:proprietary" \
-			--info "origin:luci-app-gundil-update-server" \
+			--info "origin:luci-app-gundil-intercom-update-server" \
 			--info "maintainer:Gundil Intercom" \
-			--info "depends:gundil-update-server luci-base" \
+			--info "depends:gundil-intercom-update-server luci-base" \
 			--script "post-install:$S/luci-post-install" \
 			--script "post-upgrade:$S/luci-post-install" \
 			--files "$t" \
-			--output "dist-server/gundil-update-server-$VERSION-openwrt25-luci.apk"
+			--output "dist-server/gundil-intercom-update-server-$VERSION-openwrt25-luci.apk"
 	fi
 	ls -la dist-server/*.apk
 fi

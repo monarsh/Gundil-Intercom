@@ -38,7 +38,7 @@ jobs:
       - run: (cd packages/intercom_core && dart test)
 
   gateway:
-    # gundil-gateway: the camera gateway for OpenWrt, Linux and Windows.
+    # gundil-intercom-gateway: the camera gateway for OpenWrt, Linux and Windows.
     needs: test
     runs-on: ubuntu-latest
     steps:
@@ -65,38 +65,38 @@ jobs:
           docker run --rm -v "$PWD/gateway:/w" -w /w alpine:3.23 sh -euc '
             apk --version
             sh packaging/openwrt/mkapk.sh "$0"
-            apk add --allow-untrusted --no-network "dist/gundil-gateway-$0-openwrt25-x86_64.apk"
-            gundil-gateway --version
-            apk info -L gundil-gateway
-            apk del gundil-gateway
-            test ! -e /usr/bin/gundil-gateway
-            apk add --allow-untrusted --no-network "dist-server/gundil-update-server-$0-openwrt25-x86_64.apk"
-            gundil-update-server --version
-            test -f /www/gundil-update-server/index.html
-            apk del gundil-update-server
+            apk add --allow-untrusted --no-network "dist/gundil-intercom-gateway-$0-openwrt25-x86_64.apk"
+            gundil-intercom-gateway --version
+            apk info -L gundil-intercom-gateway
+            apk del gundil-intercom-gateway
+            test ! -e /usr/bin/gundil-intercom-gateway
+            apk add --allow-untrusted --no-network "dist-server/gundil-intercom-update-server-$0-openwrt25-x86_64.apk"
+            gundil-intercom-update-server --version
+            test -f /www/gundil-intercom-update-server/index.html
+            apk del gundil-intercom-update-server
             chown -R '"$(id -u):$(id -g)"' dist dist-server
           ' "$V"
       - name: Update server starts and serves its page
         run: |
           set -euo pipefail
           d=$(mktemp -d)
-          tar xzf "gateway/dist-server/gundil-update-server-$V-linux-x86_64.tar.gz" -C "$d"
+          tar xzf "gateway/dist-server/gundil-intercom-update-server-$V-linux-x86_64.tar.gz" -C "$d"
           printf 'listen = 127.0.0.1:18780\ndata_dir = %s/data\ntest_no_net = true\n' "$d" > "$d/s.conf"
-          "$d"/gundil-update-server-*/gundil-update-server --config="$d/s.conf" > "$d/log" 2>&1 &
+          "$d"/gundil-intercom-update-server-*/gundil-intercom-update-server --config="$d/s.conf" > "$d/log" 2>&1 &
           sleep 3
-          curl -fsS http://127.0.0.1:18780/ | grep -q 'Gundil Update Server'
+          curl -fsS http://127.0.0.1:18780/ | grep -q 'Gundil Intercom Update Server'
           grep -q 'one-time password' "$d/log"
           kill $!
       - name: Gateway starts without a key and serves its web page
         run: |
           set -euo pipefail
           d=$(mktemp -d)
-          tar xzf "gateway/dist/gundil-gateway-$V-linux-x86_64.tar.gz" -C "$d"
-          cp "$d"/gundil-gateway-*/gundil-gateway.conf.example "$d/g.conf"
+          tar xzf "gateway/dist/gundil-intercom-gateway-$V-linux-x86_64.tar.gz" -C "$d"
+          cp "$d"/gundil-intercom-gateway-*/gundil-intercom-gateway.conf.example "$d/g.conf"
           printf 'web_listen = 127.0.0.1:18781\nstate = %s/state.json\nrelays = wss://127.0.0.1:1\nupdates = false\n' "$d" >> "$d/g.conf"
-          "$d"/gundil-gateway-*/gundil-gateway --config="$d/g.conf" > "$d/log" 2>&1 &
+          "$d"/gundil-intercom-gateway-*/gundil-intercom-gateway --config="$d/g.conf" > "$d/log" 2>&1 &
           sleep 3
-          curl -fsS http://127.0.0.1:18781/ | grep -q 'Gundil Gateway'
+          curl -fsS http://127.0.0.1:18781/ | grep -q 'Gundil Intercom Gateway'
           curl -fsS http://127.0.0.1:18781/style.css | grep -q -- '--accent'
           grep -q 'one-time password' "$d/log"
           grep -q 'Waiting for the settings' "$d/log"
@@ -104,11 +104,11 @@ jobs:
           kill $!
       - uses: actions/upload-artifact@v4
         with:
-          name: gundil-gateway
+          name: gundil-intercom-gateway
           path: gateway/dist/*
       - uses: actions/upload-artifact@v4
         with:
-          name: gundil-update-server
+          name: gundil-intercom-update-server
           path: gateway/dist-server/*
 
   server-appimage:
@@ -131,7 +131,7 @@ jobs:
           gateway/packaging/server/build_appimage.sh "$V" "${{ vars.GUNDIL_RELEASE_KEY }}"
       - uses: actions/upload-artifact@v4
         with:
-          name: gundil-update-server-appimage-${{ matrix.runner }}
+          name: gundil-intercom-update-server-appimage-${{ matrix.runner }}
           path: gateway/dist-server/*.AppImage
 
   linux:
@@ -380,8 +380,8 @@ jobs:
             cp "$A/gundil-intercom-android/app-$abi-release.apk" "dist/app-Gundil_Intercom-$V-android-$abi.apk"
           done
           cp "$A/gundil-intercom-android/app-release.apk" "dist/app-Gundil_Intercom-$V-android-universal.apk"
-          for f in "$A"/gundil-gateway/gundil-gateway-*; do cp "$f" "dist/app-$(basename "$f")"; done
-          for f in "$A"/gundil-update-server/* "$A"/gundil-update-server-appimage-*/*; do
+          for f in "$A"/gundil-intercom-gateway/gundil-intercom-gateway-*; do cp "$f" "dist/app-$(basename "$f")"; done
+          for f in "$A"/gundil-intercom-update-server/* "$A"/gundil-intercom-update-server-appimage-*/*; do
             cp "$f" "dist/server-$(basename "$f")"
           done
           (cd dist && sha256sum * > SHA256SUMS.txt)
@@ -439,11 +439,11 @@ jobs:
           cp "$A/gundil-intercom-node-linux-arm64/gundil-intercom-node-linux-arm64.tar.gz" "dist/gundil-intercom-node-$V-linux-arm64.tar.gz"
           cp "$A/gundil-intercom-ios/gundil-intercom-ios-unsigned.ipa" "dist/Gundil_Intercom-$V-ios-unsigned.ipa"
           cp "$A/gundil-intercom-macos/gundil-intercom-macos.zip" "dist/Gundil_Intercom-$V-macos.zip"
-          cp "$A"/gundil-gateway/gundil-gateway-* dist/
+          cp "$A"/gundil-intercom-gateway/gundil-intercom-gateway-* dist/
           # GitHub releases have no folders: the app's files start with
           # "app-", the update server's with "server-".
           for f in dist/*; do mv "$f" "dist/app-$(basename "$f")"; done
-          for f in "$A"/gundil-update-server/* "$A"/gundil-update-server-appimage-*/*; do
+          for f in "$A"/gundil-intercom-update-server/* "$A"/gundil-intercom-update-server-appimage-*/*; do
             cp "$f" "dist/server-$(basename "$f")"
           done
           chmod +x dist/*.AppImage

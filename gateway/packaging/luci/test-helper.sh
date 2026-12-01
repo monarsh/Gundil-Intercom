@@ -1,5 +1,5 @@
 #!/bin/sh
-# Tests conf_from_uci in gundil-gateway-luci (the LuCI helper) without an
+# Tests conf_from_uci in gundil-intercom-gateway-luci (the LuCI helper) without an
 # OpenWrt router: uci's config_* functions are stubbed.
 #   sh gateway/packaging/luci/test-helper.sh
 set -u
@@ -9,7 +9,7 @@ trap 'rm -rf "$T"' EXIT
 fail=0
 
 # The function only, without "/lib/functions.sh" (not on this machine).
-sed -n '/^conf_from_uci()/,/^}/p' "$HERE/gundil-gateway-luci" |
+sed -n '/^conf_from_uci()/,/^}/p' "$HERE/gundil-intercom-gateway-luci" |
 	grep -v '/lib/functions.sh' > "$T/fn.sh"
 
 # case NAME EXPECT(0|1) uci-values...  (password home_key update_server)

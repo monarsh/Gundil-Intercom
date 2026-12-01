@@ -18,7 +18,7 @@ func autoTest(t *testing.T) (*store, *autoImporter, *[]map[string]bool) {
 	add := func(v string, local bool) {
 		st.addFiles(v, "github", "", []versionFile{
 			{Name: "Gundil_Intercom-" + v + "-android-arm64-v8a.apk", Package: "android-arm64-v8a", SHA256: strings.Repeat("a", 64), Local: local},
-			{Name: "gundil-gateway-" + v + "-linux-arm64.tar.gz", Package: "gateway-linux-arm64", SHA256: strings.Repeat("b", 64), Local: local},
+			{Name: "gundil-intercom-gateway-" + v + "-linux-arm64.tar.gz", Package: "gateway-linux-arm64", SHA256: strings.Repeat("b", 64), Local: local},
 		})
 	}
 	add("1.0.0", false)

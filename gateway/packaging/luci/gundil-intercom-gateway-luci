@@ -1,10 +1,10 @@
 #!/bin/sh
-# Helper for the LuCI page (luci-app-gundil-gateway): status, check, log,
+# Helper for the LuCI page (luci-app-gundil-intercom-gateway): status, check, log,
 # restart, update-check, update-install.
 
-conf_from_uci() { # writes the gateway config from /etc/config/gundil to $1
+conf_from_uci() { # writes the gateway config from /etc/config/gundil-intercom-gateway to $1
 	. /lib/functions.sh
-	config_load gundil
+	config_load gundil-intercom-gateway
 	local password home_key name share relays updates update_server extra_subnets
 	config_get password main password ''
 	config_get home_key main home_key ''
@@ -32,13 +32,13 @@ conf_from_uci() { # writes the gateway config from /etc/config/gundil to $1
 
 case "$1" in
 status)
-	echo "version=$(/usr/bin/gundil-gateway --version 2>/dev/null)"
-	/etc/init.d/gundil-gateway enabled && echo enabled=1 || echo enabled=0
-	pid=$(ubus call service list '{"name":"gundil-gateway"}' 2>/dev/null |
-		jsonfilter -e '@["gundil-gateway"].instances.*.pid' 2>/dev/null | head -n1)
+	echo "version=$(/usr/bin/gundil-intercom-gateway --version 2>/dev/null)"
+	/etc/init.d/gundil-intercom-gateway enabled && echo enabled=1 || echo enabled=0
+	pid=$(ubus call service list '{"name":"gundil-intercom-gateway"}' 2>/dev/null |
+		jsonfilter -e '@["gundil-intercom-gateway"].instances.*.pid' 2>/dev/null | head -n1)
 	echo "pid=$pid"
-	pw=$(uci -q get gundil.main.password)
-	hk=$(uci -q get gundil.main.home_key)
+	pw=$(uci -q get gundil-intercom-gateway.main.password)
+	hk=$(uci -q get gundil-intercom-gateway.main.home_key)
 	if [ -n "$pw" ]; then
 		[ ${#pw} -ge 10 ] && echo password=1 || echo password=0
 	else
@@ -46,33 +46,33 @@ status)
 	fi
 	;;
 check)
-	f=/tmp/gundil-gateway-check.conf
+	f=/tmp/gundil-intercom-gateway-check.conf
 	if ! conf_from_uci "$f"; then
 		echo "Set the intercom password (10+ characters) or the home key, and press Save & Apply first."
 		exit 1
 	fi
-	/usr/bin/gundil-gateway --check --config="$f" 2>&1
+	/usr/bin/gundil-intercom-gateway --check --config="$f" 2>&1
 	rm -f "$f"
 	;;
 update-check|update-install)
-	f=/tmp/gundil-gateway-update.conf
+	f=/tmp/gundil-intercom-gateway-update.conf
 	if ! conf_from_uci "$f"; then
 		echo "Set the intercom password (10+ characters) or the home key, and press Save & Apply first."
 		exit 1
 	fi
 	if [ "$1" = update-install ]; then
-		/usr/bin/gundil-gateway --config="$f" update --install 2>&1
+		/usr/bin/gundil-intercom-gateway --config="$f" update --install 2>&1
 	else
-		/usr/bin/gundil-gateway --config="$f" update 2>&1
+		/usr/bin/gundil-intercom-gateway --config="$f" update 2>&1
 	fi
 	rm -f "$f"
 	;;
 log)
-	logread -e gundil-gateway 2>/dev/null | tail -n 200
+	logread -e gundil-intercom-gateway 2>/dev/null | tail -n 200
 	;;
 restart)
-	/etc/init.d/gundil-gateway enable
-	/etc/init.d/gundil-gateway restart 2>&1
+	/etc/init.d/gundil-intercom-gateway enable
+	/etc/init.d/gundil-intercom-gateway restart 2>&1
 	;;
 *)
 	echo "usage: $0 status|check|log|restart|update-check|update-install" >&2

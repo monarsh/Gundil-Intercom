@@ -4,17 +4,17 @@ After=network-online.target
 Wants=network-online.target
 
 [Service]
-User=gundil-update
-ExecStart=/opt/gundil-update-server/gundil-update-server --config=/etc/gundil-update-server.conf
+User=gundil-intercom-update-server
+ExecStart=/opt/gundil-intercom-update-server/gundil-intercom-update-server --config=/etc/gundil-intercom-update-server.conf
 Restart=on-failure
 RestartSec=5
-StateDirectory=gundil-update-server
+StateDirectory=gundil-intercom-update-server
 StateDirectoryMode=0700
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true
 # Server tab → Update replaces the program and the web page here.
-ReadWritePaths=/opt/gundil-update-server
+ReadWritePaths=/opt/gundil-intercom-update-server
 
 [Install]
 WantedBy=multi-user.target

@@ -232,7 +232,7 @@ func (u *selfUpdater) checkLocked() (err error) {
 		if r.Draft || r.Prerelease || !validVersion(r.Tag) {
 			continue
 		}
-		want := "gundil-update-server-" + strings.TrimPrefix(r.Tag, "v") + "-" + suffix
+		want := "gundil-intercom-update-server-" + strings.TrimPrefix(r.Tag, "v") + "-" + suffix
 		for _, a := range r.Assets {
 			if stripPrefix(a.Name) == want && (best == nil || compareVersions(r.Tag, best.Tag) > 0) {
 				best, bestAsset = r, a
@@ -313,7 +313,7 @@ func (u *selfUpdater) install() (installed bool, err error) {
 	} else {
 		// The web page first: a new program with the old page could break it.
 		if err = u.installWeb(file); err == nil {
-			err = installProgram(file, "gundil-update-server", exe)
+			err = installProgram(file, "gundil-intercom-update-server", exe)
 		}
 	}
 	if err != nil {

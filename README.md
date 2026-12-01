@@ -140,7 +140,7 @@ call, Android, Windows and Linux can also turn on their **camera** for video.
 - **Self-update (1.9.1+)**: your own update server (no public IP needed)
   decides which version every intercom runs, upgrade or downgrade, from an
   admin web page. See *Self-update* below.
-- **Gateway web page**: `gundil-gateway` on Linux, Raspberry Pi, Orange Pi
+- **Gateway web page**: `gundil-intercom-gateway` on Linux, Raspberry Pi, Orange Pi
   and Windows has its own settings page (`http://<device>:8781`, LAN only),
   like LuCI on OpenWrt. See *Cameras from outside (gateway)* below.
 - **Battery saving on phones**: while no call is on, Android and iPhone slow
@@ -227,7 +227,7 @@ reboot), end-to-end encrypted:
 
 - an intercom (the app on a PC, or the Pi node with `share-cameras = true`)
   with **⚙ Settings → Share home cameras over the internet** on, or
-- **`gundil-gateway`**: a small program (one file, about 7 MB) for an
+- **`gundil-intercom-gateway`**: a small program (one file, about 7 MB) for an
   **OpenWrt router**, a Raspberry Pi / Orange Pi, a Linux server or a
   Windows PC (as a service), when no intercom runs at home all the time.
 
@@ -252,18 +252,18 @@ settings you give (`--home-key` or `--password`, which it asks for,
 `--update-server CODE`; other settings are
 kept), restarts the gateway and runs the network check. Running it again
 upgrades. From the next release it is also attached to each release as
-`app-gundil-gateway-deploy.sh` (no version in its name), so this always gets
+`app-gundil-intercom-gateway-deploy.sh` (no version in its name), so this always gets
 the current one:
 
 ```sh
-curl -fLO https://github.com/monarsh/Gundil-Intercom/releases/latest/download/app-gundil-gateway-deploy.sh
-chmod +x app-gundil-gateway-deploy.sh
-./app-gundil-gateway-deploy.sh root@192.168.1.1                  # newest release
-./app-gundil-gateway-deploy.sh --version 1.9.2 root@192.168.1.1  # a given one
+curl -fLO https://github.com/monarsh/Gundil-Intercom/releases/latest/download/app-gundil-intercom-gateway-deploy.sh
+chmod +x app-gundil-intercom-gateway-deploy.sh
+./app-gundil-intercom-gateway-deploy.sh root@192.168.1.1                  # newest release
+./app-gundil-intercom-gateway-deploy.sh --version 1.9.2 root@192.168.1.1  # a given one
 ```
 
-To remove it again, from your computer (`app-gundil-gateway-uninstall.sh`,
-in every release): `./app-gundil-gateway-uninstall.sh root@192.168.1.1`. It
+To remove it again, from your computer (`app-gundil-intercom-gateway-uninstall.sh`,
+in every release): `./app-gundil-intercom-gateway-uninstall.sh root@192.168.1.1`. It
 stops the gateway and removes the program (and the LuCI page) on OpenWrt,
 Linux or Windows, and keeps the settings and the home key so deploying again
 picks up where it left off; `--purge` deletes them too. It asks first
@@ -274,20 +274,20 @@ By hand:
 **OpenWrt** (e.g. a router with an ARM 64-bit CPU, `…-openwrt-aarch64.ipk`):
 
 ```sh
-scp gundil-gateway-*-openwrt-aarch64.ipk root@192.168.1.1:/tmp/
+scp gundil-intercom-gateway-*-openwrt-aarch64.ipk root@192.168.1.1:/tmp/
 ssh root@192.168.1.1
-opkg install /tmp/gundil-gateway-*-openwrt-aarch64.ipk
-uci set gundil.main.password='your intercom password'   # or, without a password:
-# uci set gundil.main.home_key='GUNDIL-PAIR-...'      (the app's pairing code)
-uci set gundil.main.share_cameras=1
-uci commit gundil
-/etc/init.d/gundil-gateway start
-gundil-gateway --check --config=/var/etc/gundil-gateway.conf
+opkg install /tmp/gundil-intercom-gateway-*-openwrt-aarch64.ipk
+uci set gundil-intercom-gateway.main.password='your intercom password'   # or, without a password:
+# uci set gundil-intercom-gateway.main.home_key='GUNDIL-PAIR-...'      (the app's pairing code)
+uci set gundil-intercom-gateway.main.share_cameras=1
+uci commit gundil-intercom-gateway
+/etc/init.d/gundil-intercom-gateway start
+gundil-intercom-gateway --check --config=/var/etc/gundil-intercom-gateway.conf
 logread -e gundil
 ```
 
-**Web page (LuCI):** also install `gundil-gateway-*-openwrt-luci.ipk` (the
-same file for every router) and open **Services → Gundil gateway** in the
+**Web page (LuCI):** also install `gundil-intercom-gateway-*-openwrt-luci.ipk` (the
+same file for every router) and open **Services → Gundil Intercom gateway** in the
 router's web interface. Set the intercom password, or paste the **Home
 key** (pairing code) if your apps use none, tick **Share home cameras**,
 press **Save & Apply**. The page shows whether the gateway runs,
@@ -295,8 +295,8 @@ and has **Check network**, **Show log**, **Restart**, **Check for updates**
 and **Install update** buttons, so no SSH is needed after installing:
 
 ```sh
-scp gundil-gateway-*-openwrt-aarch64.ipk gundil-gateway-*-openwrt-luci.ipk root@192.168.1.1:/tmp/
-ssh root@192.168.1.1 'opkg install /tmp/gundil-gateway-*.ipk'
+scp gundil-intercom-gateway-*-openwrt-aarch64.ipk gundil-intercom-gateway-*-openwrt-luci.ipk root@192.168.1.1:/tmp/
+ssh root@192.168.1.1 'opkg install /tmp/gundil-intercom-gateway-*.ipk'
 ```
 
 **OpenWrt 25 and newer** use `apk` instead of `opkg` (`opkg: not found`).
@@ -304,26 +304,26 @@ Take the `…-openwrt25-….apk` files instead; they aren't signed with
 OpenWrt's key, so add `--allow-untrusted`:
 
 ```sh
-scp gundil-gateway-*-openwrt25-aarch64.apk gundil-gateway-*-openwrt25-luci.apk root@192.168.1.1:/tmp/
-ssh root@192.168.1.1 'apk add --allow-untrusted /tmp/gundil-gateway-*.apk'
+scp gundil-intercom-gateway-*-openwrt25-aarch64.apk gundil-intercom-gateway-*-openwrt25-luci.apk root@192.168.1.1:/tmp/
+ssh root@192.168.1.1 'apk add --allow-untrusted /tmp/gundil-intercom-gateway-*.apk'
 ```
 
-Upgrades the same way; your settings in `/etc/config/gundil` are kept.
-Remove with `apk del luci-app-gundil-gateway gundil-gateway`.
+Upgrades the same way; your settings in `/etc/config/gundil-intercom-gateway` are kept.
+Remove with `apk del luci-app-gundil-intercom-gateway gundil-intercom-gateway`.
 
-**Raspberry Pi / Orange Pi / Linux PC:** `tar xzf gundil-gateway-*-linux-*.tar.gz`,
+**Raspberry Pi / Orange Pi / Linux PC:** `tar xzf gundil-intercom-gateway-*-linux-*.tar.gz`,
 `cd` into it, `sudo ./install.sh`. It starts the gateway and prints the
 address of its **web page** and a one-time password (below); set the intercom
 password or home key there. Or set `password` / `home_key` in
-`/etc/gundil-gateway.conf` and `sudo systemctl restart gundil-gateway`.
-Log: `journalctl -u gundil-gateway -f`.
+`/etc/gundil-intercom-gateway.conf` and `sudo systemctl restart gundil-intercom-gateway`.
+Log: `journalctl -u gundil-intercom-gateway -f`.
 
-**Windows:** unzip, run `gundil-gateway.exe install` in an Administrator
-prompt. It runs as the *GundilGateway* service, starts with Windows, logs to
+**Windows:** unzip, run `gundil-intercom-gateway.exe install` in an Administrator
+prompt. It runs as the *GundilIntercomGateway* service, starts with Windows, logs to
 the Event Viewer, and prints the address of its **web page** with a one-time
 password; set the intercom password or home key there (or in
 `C:\ProgramData\Gundil\gateway.conf`, then restart the service).
-`gundil-gateway.exe uninstall` removes it.
+`gundil-intercom-gateway.exe uninstall` removes it.
 
 **Web page (Linux, Raspberry Pi, Orange Pi, Windows):**
 `http://<device>:8781`, from the local network only (it refuses addresses
@@ -343,7 +343,7 @@ trust; never forward port 8781 from the internet.
 - **Sign-in** like the update server: one `admin` account with a
   **one-time password** after installing (in the log, and in
   `web-initial-password.txt` next to the gateway's state:
-  `/var/lib/gundil-gateway/` on Linux, `C:\ProgramData\Gundil\` on
+  `/var/lib/gundil-intercom-gateway/` on Linux, `C:\ProgramData\Gundil\` on
   Windows), which must be changed at the first sign-in; signed out after 30
   minutes without activity; locked for 5 minutes after 5 wrong passwords.
 - **Status:** running or waiting for the settings, version, key (the home
@@ -359,25 +359,25 @@ trust; never forward port 8781 from the internet.
   version now, also when the server says *Ask*; checked against the release
   signature; the gateway then restarts on it).
 - **Log:** the gateway's recent log.
-- **Lost the password?** On the device: `sudo gundil-gateway reset-admin`
-  (Windows: `gundil-gateway.exe reset-admin` as Administrator). It removes
+- **Lost the password?** On the device: `sudo gundil-intercom-gateway reset-admin`
+  (Windows: `gundil-intercom-gateway.exe reset-admin` as Administrator). It removes
   the account and restarts the gateway, which makes a new one-time password.
 - `web = off` in the config turns the page off; `web_listen = 0.0.0.0:8781`
   changes its address. Upgrading a gateway installed before the page: run
   `install.sh` (or `deploy-gateway.sh`) again once, so the page may save its
   settings.
 
-Over SSH on any of them: `gundil-gateway update` asks the update server
-what it offers, `gundil-gateway update --install` installs it and restarts
+Over SSH on any of them: `gundil-intercom-gateway update` asks the update server
+what it offers, `gundil-intercom-gateway update --install` installs it and restarts
 the gateway (as root / Administrator).
 
-`gundil-gateway --check` shows the relays, the NAT type and the LAN it
+`gundil-intercom-gateway --check` shows the relays, the NAT type and the LAN it
 shares; `check_hosts = 192.168.1.50:554` in the config also tries a camera.
 
 ## Self-update (update server)
 
 From 1.9.1 every Gundil Intercom can update itself, upgrade or downgrade,
-from **your own update server** (`gundil-update-server`). One server serves
+from **your own update server** (`gundil-intercom-update-server`). One server serves
 all installs worldwide; it needs **no public IP and no port forwarding**:
 the apps reach it like internet calls, through public Nostr relays, STUN and
 UDP hole punching.
@@ -388,28 +388,28 @@ they were offered](docs/update-server.png)
 **The server** runs on a Linux PC or server (x86_64), a Raspberry Pi or
 Orange Pi, an OpenWrt router, a Windows PC (as a service) or as an AppImage.
 Its files are in each release under `server-…` (the apps' files are under
-`app-…`). It can run on the same machine as `gundil-gateway`
+`app-…`). It can run on the same machine as `gundil-intercom-gateway`
 (for example both on your OpenWrt router): they are separate programs with
 their own settings, data and LuCI pages, and use no fixed ports except the
 admin page (TCP 8780).
 
 - **Install** from your computer over SSH: `./deploy.sh root@192.168.1.1`
-  (in `server-gundil-update-server-VERSION-tools.zip`). It finds out whether
+  (in `server-gundil-intercom-update-server-VERSION-tools.zip`). It finds out whether
   the target is Linux, OpenWrt or Windows and its CPU, uploads the right
   package of the **newest release** (or `--version X.Y.Z`; without GitHub it
   uses its own version) and installs it. `./deploy.sh --web-only user@host` copies only the
   web page files (`web/`), for example after you changed them. **Remove** it the
   same way: `./uninstall.sh user@host` (also in every release as
-  `server-gundil-update-server-uninstall.sh`, next to
-  `server-gundil-update-server-deploy.sh`). It keeps the data folder with the
+  `server-gundil-intercom-update-server-uninstall.sh`, next to
+  `server-gundil-intercom-update-server-deploy.sh`). It keeps the data folder with the
   **server key**, so a new install has the same server code; `--purge`
   deletes everything, after which every app needs a new server code. A
   gateway on the same device is left alone. By hand:
   `sudo ./install.sh` (Linux), `apk add --allow-untrusted …openwrt25-….apk`
-  (OpenWrt 25), `gundil-update-server.exe install` (Windows, as
+  (OpenWrt 25), `gundil-intercom-update-server.exe install` (Windows, as
   Administrator).
 - **On OpenWrt, LuCI** (`…-openwrt25-luci.apk` / `…-openwrt-luci.ipk`):
-  **Services → Gundil update server** shows whether it runs, its version and
+  **Services → Gundil Intercom update server** shows whether it runs, its version and
   server code (Copy), the one-time password of a new admin account, and an
   **Open admin page** button; sets the admin page address, the data folder
   (e.g. a USB disk for kept files), the GitHub repository and relays; and has
@@ -435,7 +435,7 @@ admin page (TCP 8780).
   Export server key** (asks for the admin password again; the key is a
   secret). New server: **Import a server key** → it restarts with the same
   code, and the old key is kept as `keys.json.old-…`. Or
-  `gundil-update-server export-key` / `import-key -` with the server
+  `gundil-intercom-update-server export-key` / `import-key -` with the server
   stopped. Devices, versions and the policy don't move: add the versions
   again; the devices check in by themselves.
 - **Update the server itself:** **Server tab → Update this server** shows
@@ -448,7 +448,7 @@ admin page (TCP 8780).
   every 6 hours and does the same by itself. The devices aren't affected:
   offer the new version to them on the Versions tab (or use Versions →
   Automatic). On Linux the service user now owns
-  `/opt/gundil-update-server`; installs made before this button run `install.sh` or
+  `/opt/gundil-intercom-update-server`; installs made before this button run `install.sh` or
   `deploy.sh` of the new version once, then the button works.
   - **Devices:** every device that checked in: name, platform, version, last
     seen; **pin** one device to a version.
@@ -510,7 +510,7 @@ Builds without `GUNDIL_RELEASE_KEY` (forks, your own builds) don't check.
 |---|---|---|
 | Windows (installed) | installs silently and restarts (Windows asks for administrator approval) | yes |
 | Linux AppImage | replaces the file and restarts | yes |
-| Headless node, gundil-gateway | replace their program and restart (*Install automatically* only: nobody to ask) | yes |
+| Headless node, gundil-intercom-gateway | replace their program and restart (*Install automatically* only: nobody to ask) | yes |
 | Android | downloads; Android asks to tap **Install** | no (Android refuses an older version without uninstalling) |
 | Mac | the zip goes to Downloads and is shown in Finder (the app can't replace itself) | same |
 | iPhone, Windows portable, Linux tar.gz | shown only, install by hand | – |
@@ -912,8 +912,8 @@ packages/intercom_audio/    Flutter plugin that builds the C audio library
 node/                       headless node install files (systemd, setup
                             scripts, README for Orange Pi)
 tool/build_node.sh          builds node tarballs (arm, arm64, x64)
-gateway/                    Go: gundil-gateway (cameras from outside) and,
-                            with -tags updateserver, gundil-update-server
+gateway/                    Go: gundil-intercom-gateway (cameras from outside) and,
+                            with -tags updateserver, gundil-intercom-update-server
                             (web/ is its admin page; packaging/ builds both)
 docs/                       README pictures (test/readme_screenshot_test.dart
                             makes screenshot.png)

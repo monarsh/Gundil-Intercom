@@ -1,5 +1,5 @@
 'use strict';
-// Gundil Update Server: admin page. Talks to /api/ (server_web.go).
+// Gundil Intercom Update Server: admin page. Talks to /api/ (server_web.go).
 
 const IDLE_MS = 30 * 60 * 1000;
 const $ = (s, el = document) => el.querySelector(s);

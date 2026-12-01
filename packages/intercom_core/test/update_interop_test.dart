@@ -26,7 +26,7 @@ Future<String?> _buildServer(Directory tmp) async {
   final given = Platform.environment['GUNDIL_UPDATE_SERVER_BIN'];
   if (given != null && given.isNotEmpty) return given;
   try {
-    final out = '${tmp.path}/gundil-update-server';
+    final out = '${tmp.path}/gundil-intercom-update-server';
     final r = await Process.run(
       'go',
       ['build', '-tags', 'updateserver', '-o', out, '.'],
@@ -73,7 +73,7 @@ void main() {
     });
     final data = Directory('${tmp.path}/data')..createSync();
     const apkName = 'Gundil_Intercom-1.9.1-android-arm64-v8a.apk';
-    const gwName = 'gundil-gateway-1.9.1-linux-arm64.tar.gz';
+    const gwName = 'gundil-intercom-gateway-1.9.1-linux-arm64.tar.gz';
     Directory('${data.path}/files/1.9.1').createSync(recursive: true);
     File('${data.path}/files/1.9.1/$apkName').writeAsBytesSync(apk);
     File('${data.path}/versions.json').writeAsStringSync(
@@ -106,17 +106,17 @@ void main() {
     );
     // A "new" gateway for this machine (linux x86_64), kept on the server.
     final gwDir = Directory(
-      '${tmp.path}/gw-new/gundil-gateway-9.9.9-linux-x86_64',
+      '${tmp.path}/gw-new/gundil-intercom-gateway-9.9.9-linux-x86_64',
     )..createSync(recursive: true);
-    File('${gwDir.path}/gundil-gateway').writeAsStringSync('NEW GATEWAY');
-    const newName = 'gundil-gateway-9.9.9-linux-x86_64.tar.gz';
+    File('${gwDir.path}/gundil-intercom-gateway').writeAsStringSync('NEW GATEWAY');
+    const newName = 'gundil-intercom-gateway-9.9.9-linux-x86_64.tar.gz';
     Directory('${data.path}/files/9.9.9').createSync(recursive: true);
     await Process.run('tar', [
       'czf',
       '${data.path}/files/9.9.9/$newName',
       '-C',
       '${tmp.path}/gw-new',
-      'gundil-gateway-9.9.9-linux-x86_64',
+      'gundil-intercom-gateway-9.9.9-linux-x86_64',
     ]);
     final newBytes = File(
       '${data.path}/files/9.9.9/$newName',
@@ -262,7 +262,7 @@ test_scrypt_n = 16
     if (Platform.isWindows || cpuName() != 'x86_64') {
       return markTestSkipped('needs linux x86_64');
     }
-    final gwBin = '${tmp.path}/gwbin/gundil-gateway';
+    final gwBin = '${tmp.path}/gwbin/gundil-intercom-gateway';
     Directory('${tmp.path}/gwbin').createSync();
     final b = await Process.run(
       'go',
@@ -299,12 +299,12 @@ web_listen = 127.0.0.1:0
     expect(File(gwBin).readAsStringSync(), 'NEW GATEWAY');
   }, timeout: const Timeout(Duration(seconds: 120)));
 
-  test('gundil-gateway update: checks, and installs on request', () async {
+  test('gundil-intercom-gateway update: checks, and installs on request', () async {
     if (bin == null) return markTestSkipped('Go is not installed');
     if (Platform.isWindows || cpuName() != 'x86_64') {
       return markTestSkipped('needs linux x86_64');
     }
-    final gwBin = '${tmp.path}/gwbin2/gundil-gateway';
+    final gwBin = '${tmp.path}/gwbin2/gundil-intercom-gateway';
     Directory('${tmp.path}/gwbin2').createSync();
     final b = await Process.run(
       'go',
