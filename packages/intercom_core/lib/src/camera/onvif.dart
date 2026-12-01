@@ -129,9 +129,20 @@ class OnvifPtz {
     _profile = token;
   }
 
-  static String? _xaddr(String xml, String service) => RegExp(
-    '<(?:\\w+:)?$service>\\s*<(?:\\w+:)?XAddr>\\s*([^<\\s]+)',
-  ).firstMatch(xml)?[1];
+  /// A service address the camera gave. The camera names its own LAN
+  /// address (http://192.168.1.20:2020/…); reached another way (through a
+  /// gateway's local stand-in on 127.0.0.1, or a port forward), that
+  /// address doesn't work from here: then the same path on [host]:[port].
+  String? _xaddr(String xml, String service) {
+    final a = RegExp(
+      '<(?:\\w+:)?$service>\\s*<(?:\\w+:)?XAddr>\\s*([^<\\s]+)',
+    ).firstMatch(xml)?[1];
+    if (a == null) return null;
+    final u = Uri.tryParse(a);
+    if (u == null || !u.hasAuthority) return a;
+    if (u.host == host) return a;
+    return u.replace(scheme: 'http', host: host, port: port).toString();
+  }
 
   static String? _between(String s, String a, String b) {
     final i = s.indexOf(a);

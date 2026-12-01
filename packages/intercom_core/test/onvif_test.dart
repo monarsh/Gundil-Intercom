@@ -20,6 +20,9 @@ class FakeOnvif {
   final moves = <String>[];
   bool relative = true;
   bool canReboot = true;
+
+  /// The service address the camera gives (default: where it really is).
+  String? advertise;
   int reboots = 0;
 
   static String? tag(String xml, String name) =>
@@ -75,7 +78,7 @@ class FakeOnvif {
         );
       return res.close();
     }
-    final base = 'http://127.0.0.1:$port/onvif/service';
+    final base = advertise ?? 'http://127.0.0.1:$port/onvif/service';
     if (body.contains('GetCapabilities')) {
       res.write(
         env(
@@ -146,6 +149,16 @@ void main() {
     await p.move(1, 0);
     await p.move(0, -1);
     expect(cam.moves, ['rel 0.1 0.0', 'rel 0.0 -0.1']);
+    p.close();
+  });
+
+  test('through a gateway: ignores the LAN address the camera gives', () async {
+    // The camera names its LAN address; this device reaches it through a
+    // local stand-in (here: the fake's real port on 127.0.0.1).
+    cam.advertise = 'http://192.0.2.1:2020/onvif/service';
+    final p = ptz();
+    await p.move(-1, 0);
+    expect(cam.moves, ['rel -0.1 0.0']);
     p.close();
   });
 
