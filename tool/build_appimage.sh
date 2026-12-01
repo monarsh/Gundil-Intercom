@@ -60,12 +60,21 @@ echo "==> AppDir: $APPDIR"
 TOOL="${APPIMAGETOOL:-$ROOT/build/appimage/appimagetool-$ARCH.AppImage}"
 if [ ! -x "$TOOL" ]; then
   echo "==> Downloading appimagetool ($ARCH)"
-  curl -fsSL -o "$TOOL" \
+  curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 -o "$TOOL" \
     "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-$ARCH.AppImage"
   chmod +x "$TOOL"
 fi
 
+# The AppImage runtime, fetched here with retries: appimagetool's own
+# download fails now and then (e.g. "status code 618" in CI).
+RUNTIME="${APPIMAGE_RUNTIME:-$ROOT/build/appimage/runtime-$ARCH}"
+if [ ! -s "$RUNTIME" ]; then
+  echo "==> Downloading the AppImage runtime ($ARCH)"
+  curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 -o "$RUNTIME" \
+    "https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-$ARCH"
+fi
+
 OUT="$ROOT/build/GundilIntercom-$VERSION-$ARCH.AppImage"
 # APPIMAGE_EXTRACT_AND_RUN: works without FUSE (CI, containers).
-APPIMAGE_EXTRACT_AND_RUN=1 ARCH="$ARCH" "$TOOL" --no-appstream "$APPDIR" "$OUT"
+APPIMAGE_EXTRACT_AND_RUN=1 ARCH="$ARCH" "$TOOL" --no-appstream --runtime-file "$RUNTIME" "$APPDIR" "$OUT"
 echo "==> $OUT"

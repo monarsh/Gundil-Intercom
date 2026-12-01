@@ -27,7 +27,7 @@
 - The secret `GUNDIL_UPDATE_SERVER` is set in the repo.
 - Tools on the dev machine: `gh` 2.46.0 (Debian package) is unpacked in `~/.local/bin` and is signed in. Use it to start runs: `gh workflow run build.yml --ref main -f release=vX.Y.Z`. No Dart or Go here: tests run in CI.
 - Self-hosted runner `github-runner` (Linux X64, the user's machine) runs the Linux x64 jobs: test, gateway, server-appimage x64, linux, android, node, test-release, release. Pull requests still use GitHub runners (public repo). `tool/ci/check_runner.sh` fails a job with a clear message when sudo, Docker or a command is missing. Jobs queue on the one runner, so a run can take longer.
-- CI can fail without a code error: no macOS runner ("not acquired by Runner"), `fvp` "Failed to download" on Windows, AppImage runtime download status 618, or Android sdkmanager. Run `gh run rerun <id> --failed`.
+- CI can fail without a code error: no macOS runner ("not acquired by Runner"), `fvp` "Failed to download" on Windows, or Android sdkmanager. Run `gh run rerun <id> --failed`.
 
 ## To do
 1. Reinstall the gateway and update server by hand as 1.13.0 (see `.github/release/changelog/v1.13.0.md`).
@@ -35,7 +35,6 @@
    - ⋮ More → Check network. Before 1.12.5 it showed "NAT: unknown (no STUN server answered)".
    - Pan & tilt on the Tapo C200C through the gateway. Before 1.12.6 it showed "Connection timed out".
 3. If either still fails, read the phone's debug log (`net`, `STUN`, `ptz` lines) to find the cause.
-4. Optional: make CI download the AppImage runtime with retries.
 
 ## Rules
 - Ask before any build or release. The user may want a test build (`-test.N`) first, for a physical test.

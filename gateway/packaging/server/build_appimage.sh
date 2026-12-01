@@ -38,10 +38,17 @@ cp ../linux/packaging/icons/gundil-intercom-256.png "$APPDIR/gundil-intercom-upd
 ln -sf gundil-intercom-update-server.png "$APPDIR/.DirIcon"
 TOOL="${APPIMAGETOOL:-build/appimagetool-$ARCH.AppImage}"
 if [ ! -x "$TOOL" ]; then
-	curl -fsSL -o "$TOOL" "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-$ARCH.AppImage"
+	curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 -o "$TOOL" "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-$ARCH.AppImage"
 	chmod +x "$TOOL"
 fi
+# The AppImage runtime, fetched here with retries: appimagetool's own
+# download fails now and then (e.g. "status code 618" in CI).
+RUNTIME="${APPIMAGE_RUNTIME:-build/runtime-$ARCH}"
+if [ ! -s "$RUNTIME" ]; then
+	curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 -o "$RUNTIME" \
+		"https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-$ARCH"
+fi
 mkdir -p dist-server
-APPIMAGE_EXTRACT_AND_RUN=1 ARCH="$ARCH" "$TOOL" --no-appstream "$APPDIR" \
+APPIMAGE_EXTRACT_AND_RUN=1 ARCH="$ARCH" "$TOOL" --no-appstream --runtime-file "$RUNTIME" "$APPDIR" \
 	"dist-server/gundil-intercom-update-server-$VERSION-$ARCH.AppImage"
 ls -la dist-server/*.AppImage
