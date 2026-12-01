@@ -46,6 +46,7 @@ func newWebServer(cfg *serverConfig, st *store, srv *updateServer, lr *logRing) 
 	w := &webServer{portal: newPortal(st, cfg.ScryptN, "gundil_server_session"), cfg: cfg, st: st, srv: srv, log: lr,
 		self: newSelfUpdater(cfg.Repo, cfg.WebDir), afterKeyImport: restartForUpdate}
 	w.auto = newAutoImporter(st, cfg.Repo, &w.job)
+	w.self.autoInstall = st.selfAutoInstall
 	return w
 }
 
@@ -76,6 +77,7 @@ func (w *webServer) handler() http.Handler {
 	m.HandleFunc("GET /api/self-update", w.auth(false, w.apiSelfUpdate))
 	m.HandleFunc("POST /api/self-update/check", w.auth(false, w.apiSelfUpdateCheck))
 	m.HandleFunc("POST /api/self-update/install", w.auth(false, w.apiSelfUpdateInstall))
+	m.HandleFunc("POST /api/self-update/auto", w.auth(false, w.apiSelfUpdateAuto))
 	m.Handle("/", w.static())
 	return securityHeaders(m)
 }
@@ -356,7 +358,28 @@ func (w *webServer) apiLog(rw http.ResponseWriter, r *http.Request) {
 
 // Server tab → Update: this server's own version (server_selfupdate.go).
 func (w *webServer) apiSelfUpdate(rw http.ResponseWriter, r *http.Request) {
-	writeJSONResp(rw, 200, w.self.status())
+	writeJSONResp(rw, 200, struct {
+		selfStatus
+		Auto bool `json:"auto"`
+	}{w.self.status(), w.st.selfAutoInstall()})
+}
+
+// apiSelfUpdateAuto: Server tab → "Install automatically" on or off.
+func (w *webServer) apiSelfUpdateAuto(rw http.ResponseWriter, r *http.Request) {
+	var a selfAutoSettings
+	if readBody(r, &a) != nil {
+		fail(rw, 400, "bad request")
+		return
+	}
+	if err := w.st.setSelfAutoInstall(a.Auto); err != nil {
+		fail(rw, 500, err.Error())
+		return
+	}
+	log.Printf("web: install server updates automatically %v from %s", a.Auto, clientIP(r))
+	if a.Auto {
+		w.self.Kick()
+	}
+	writeJSONResp(rw, 200, map[string]any{"ok": true})
 }
 
 func (w *webServer) apiSelfUpdateCheck(rw http.ResponseWriter, r *http.Request) {

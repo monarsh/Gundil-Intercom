@@ -70,6 +70,10 @@ type selfUpdater struct {
 	rel *ghRelease
 	ast ghAsset
 
+	// autoInstall: the admin's "install automatically" (nil: off).
+	autoInstall func() bool
+	kick        chan struct{}
+
 	// Replaced in tests.
 	releases     func(repo string) ([]ghRelease, error)
 	sums         func(r ghRelease) (sums, sig string)
@@ -90,7 +94,7 @@ type selfStatus struct {
 
 func newSelfUpdater(repo, webDir string) *selfUpdater {
 	u := &selfUpdater{repo: repo, webDir: webDir, releases: githubReleases, sums: releaseSums,
-		exe: serverExe, afterInstall: restartSelf}
+		exe: serverExe, afterInstall: restartSelf, kick: make(chan struct{}, 1)}
 	u.st.Version = version
 	if serverAsset() == "" {
 		u.st.Problem = fmt.Sprintf("No server file for %s/%s in the releases: update it by hand.", runtime.GOOS, runtime.GOARCH)
@@ -122,17 +126,77 @@ func (u *selfUpdater) set(f func(s *selfStatus)) {
 	u.mu.Unlock()
 }
 
-// runChecks: a look at GitHub a minute after start and once a day, so the
-// page and the log say when a new version is out. Never installs by itself.
+// selfAutoSettings: Server tab → Update → "Install automatically".
+type selfAutoSettings struct {
+	Auto bool `json:"auto"`
+}
+
+func (s *store) selfAutoInstall() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.selfAuto.Auto
+}
+
+func (s *store) setSelfAutoInstall(on bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.selfAuto.Auto = on
+	return writeJSON(s.path("self-update.json"), s.selfAuto)
+}
+
+func (u *selfUpdater) auto() bool { return u.autoInstall != nil && u.autoInstall() }
+
+// Kick checks again now (after "Install automatically" was turned on).
+func (u *selfUpdater) Kick() {
+	select {
+	case u.kick <- struct{}{}:
+	default:
+	}
+}
+
+// runChecks: a look at GitHub a minute after start, then once a day (every
+// 6 hours with "Install automatically"), so the page and the log say when
+// a new version is out. It installs the new version only when the admin
+// turned on "Install automatically".
 func (u *selfUpdater) runChecks() {
 	time.Sleep(time.Minute)
 	for {
-		if err := u.check(); err != nil {
-			log.Printf("server update: %v", err)
-		} else if s := u.status(); s.Available {
-			log.Printf("server update: version %s is out (this is %s): Server tab → Update", s.Latest, version)
+		u.checkOnce()
+		every := 24 * time.Hour
+		if u.auto() {
+			every = 6 * time.Hour
 		}
-		time.Sleep(24 * time.Hour)
+		select {
+		case <-time.After(every):
+		case <-u.kick:
+		}
+	}
+}
+
+// checkOnce checks GitHub and, with "Install automatically", installs a
+// newer version and restarts.
+func (u *selfUpdater) checkOnce() {
+	if err := u.check(); err != nil {
+		log.Printf("server update: %v", err)
+		return
+	}
+	s := u.status()
+	if !s.Available {
+		return
+	}
+	if !u.auto() {
+		log.Printf("server update: version %s is out (this is %s): Server tab → Update", s.Latest, version)
+		return
+	}
+	log.Printf("server update: version %s is out (this is %s): installing it automatically", s.Latest, version)
+	installed, err := u.install()
+	if err != nil {
+		log.Printf("server update: %v", err)
+		return
+	}
+	if installed {
+		exe, _ := u.exe()
+		u.afterInstall(exe)
 	}
 }
 

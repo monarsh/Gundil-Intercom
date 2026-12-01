@@ -580,7 +580,28 @@ async function loadSelf(background) {
   const n = $('#su-notice');
   n.hidden = !u.problem;
   n.textContent = u.problem || '';
+  const a = $('#su-auto');
+  a.checked = !!u.auto;
+  a.disabled = !!u.problem;
   return u;
+}
+
+async function setSelfAuto() {
+  const a = $('#su-auto');
+  const on = a.checked;
+  if (on && !confirm('Install new server versions automatically? The server checks GitHub every 6 hours, installs a new version by itself and restarts.')) {
+    a.checked = false;
+    return;
+  }
+  a.disabled = true;
+  try {
+    await api('POST', 'self-update/auto', { auto: on });
+    toast(on ? 'New server versions install automatically.' : 'Automatic server updates are off.');
+  } catch (e) {
+    a.checked = !on;
+    toast(e.message);
+  }
+  a.disabled = false;
 }
 
 async function checkSelf(quiet) {
@@ -757,6 +778,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#f-key-import').key.addEventListener('input', checkKey);
   $('#f-key-import').addEventListener('submit', importKey);
   $('#su-install').addEventListener('click', installSelf);
+  $('#su-auto').addEventListener('change', setSelfAuto);
   for (const e of ['click', 'keydown', 'scroll', 'mousemove', 'touchstart']) {
     document.addEventListener(e, activity, { passive: true, capture: true });
   }

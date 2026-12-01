@@ -443,9 +443,11 @@ admin page (TCP 8780).
   opens; a new one is also noted in the log once a day). **Update to X**
   downloads this platform's file, checks it against the release's signed
   `SHA256SUMS.txt` (builds with the release key refuse anything else),
-  replaces the program and its web page and restarts; sign in again. It
-  never updates by itself, and the devices aren't affected: offer the new
-  version to them on the Versions tab. On Linux the service user now owns
+  replaces the program and its web page and restarts; sign in again.
+  **Install new versions automatically** (off by default) checks GitHub
+  every 6 hours and does the same by itself. The devices aren't affected:
+  offer the new version to them on the Versions tab (or use Versions →
+  Automatic). On Linux the service user now owns
   `/opt/gundil-update-server`; installs made before this button run `install.sh` or
   `deploy.sh` of the new version once, then the button works.
   - **Devices:** every device that checked in: name, platform, version, last

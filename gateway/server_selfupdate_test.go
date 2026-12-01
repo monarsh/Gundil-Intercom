@@ -220,3 +220,55 @@ func TestServerSelfUpdateWithoutTmp(t *testing.T) {
 		t.Fatalf("download folder left behind: %v", left)
 	}
 }
+
+func TestServerSelfUpdateAutomatic(t *testing.T) {
+	old := version
+	version = "1.2.0"
+	defer func() { version = old }()
+
+	st := newSelfTest(t, "1.3.0")
+	auto := false
+	st.u.autoInstall = func() bool { return auto }
+
+	// Off: the check only says a new version is out.
+	st.u.checkOnce()
+	if !st.u.status().Available || read(t, st.exe) != "old program" || len(st.restarted) != 0 {
+		t.Fatal("installed without \"Install automatically\"")
+	}
+
+	// On: the check installs it and restarts.
+	auto = true
+	st.u.checkOnce()
+	if got := read(t, st.exe); got != "new program" {
+		t.Fatalf("program: %q", got)
+	}
+	select {
+	case exe := <-st.restarted:
+		if exe != st.exe {
+			t.Errorf("restarted %q", exe)
+		}
+	default:
+		t.Fatal("no restart after the automatic install")
+	}
+}
+
+func TestSelfAutoInstallIsSaved(t *testing.T) {
+	dir := t.TempDir()
+	s, err := openStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.selfAutoInstall() {
+		t.Fatal("on by default")
+	}
+	if err := s.setSelfAutoInstall(true); err != nil {
+		t.Fatal(err)
+	}
+	s2, err := openStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !s2.selfAutoInstall() {
+		t.Fatal("not saved")
+	}
+}
