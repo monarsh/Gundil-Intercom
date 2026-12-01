@@ -14,19 +14,27 @@
 - Release notes: `.github/release/notes.md` and `.github/release/changelog/vX.Y.Z.md`.
 
 ## State
-- Released and verified: 1.12.0 to 1.12.5.
-- **1.12.5 is released** (2026-11-30, run 46445699183, 63 files, same file names as 1.12.4). It adds:
-  - STUN retry: when no STUN server answers, the app, gateway and update server ask again on a new UDP socket (`internet_service.dart`, `gateway/mux_holder.go`);
-  - the debug log tells why each STUN server failed: name lookup, packets not sent, or no answer.
-- 1.12.4 added: Export peers and Export cameras as two files; update server **Versions → Automatic**.
-- Version files for the next release: `pubspec.yaml` (now 1.12.5+36), `packages/intercom_core/pubspec.yaml`, `version.dart`, and the `pubspec.lock` entry. Changelog: `.github/release/changelog/vX.Y.Z.md`.
+- Released and verified: 1.12.0 to 1.13.0. **1.13.0 is Latest.**
+- **1.13.0** (2026-12-01, run 46574894669, 63 files). It renames:
+  - gundil gateway → **gundil-intercom-gateway** (files, UCI config `gundil-intercom-gateway`, Windows service GundilIntercomGateway, platform id `gundil-intercom-gateway`);
+  - gundil update server → **gundil-intercom-update-server** (files, UCI config and system user `gundil-intercom-update-server`, Windows service GundilIntercomUpdateServer).
+  - No migration: users uninstall with the 1.12.6 scripts, install 1.13.0, and import the server key again.
+  - The app still accepts the old platform id `gundil-gateway` (`models.dart`).
+  - Kept on purpose: the hkdf label `gundil-update/v1`, temp-dir names, the nostr subscription id, signed test data, old changelogs.
+- **1.12.6**: pan & tilt through a gateway works. The camera's ONVIF XAddr has its LAN IP; `onvif.dart` `_xaddr` now uses the host and port the app reaches. The update server can install new versions of itself automatically (web page checkbox, `self-update.json`; checks every 6 h when on).
+- **1.12.5**: STUN retry on a new UDP socket when no server answers (`internet_service.dart`, `gateway/mux_holder.go`). The debug log tells why each STUN server failed.
+- Version files for the next release: `pubspec.yaml` (now 1.13.0+38), `packages/intercom_core/pubspec.yaml`, `version.dart`, and the `pubspec.lock` entry. Changelog: `.github/release/changelog/vX.Y.Z.md`.
 - The secret `GUNDIL_UPDATE_SERVER` is set in the repo.
 - Tools on the dev machine: `gh` 2.46.0 (Debian package) is unpacked in `~/.local/bin` and is signed in. Use it to start runs: `gh workflow run build.yml --ref main -f release=vX.Y.Z`. No Dart or Go here: tests run in CI.
-- CI can fail without a code error: no macOS runner ("not acquired by Runner"), or `fvp` "Failed to download" on Windows. Run `gh run rerun <id> --failed`.
+- CI can fail without a code error: no macOS runner ("not acquired by Runner"), `fvp` "Failed to download" on Windows, AppImage runtime download status 618, or Android sdkmanager. Run `gh run rerun <id> --failed`.
 
 ## To do
-1. Test 1.12.5 on the Android phone on mobile data: ⋮ More → Check network. Before, it showed "NAT: unknown (no STUN server answered)".
-2. If STUN still fails, read the phone's debug log (`net` and `STUN` lines) to find the cause.
+1. Reinstall the gateway and update server by hand as 1.13.0 (see `.github/release/changelog/v1.13.0.md`).
+2. Test on the Android phone on mobile data:
+   - ⋮ More → Check network. Before 1.12.5 it showed "NAT: unknown (no STUN server answered)".
+   - Pan & tilt on the Tapo C200C through the gateway. Before 1.12.6 it showed "Connection timed out".
+3. If either still fails, read the phone's debug log (`net`, `STUN`, `ptz` lines) to find the cause.
+4. Optional: make CI download the AppImage runtime with retries.
 
 ## Rules
 - Ask before any build or release. The user may want a test build (`-test.N`) first, for a physical test.
