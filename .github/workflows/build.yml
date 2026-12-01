@@ -246,6 +246,8 @@ jobs:
       # GitHub's image has the Android SDK; a self-hosted runner may not.
       - uses: android-actions/setup-android@v3
         if: runner.environment == 'self-hosted'
+        with:
+          packages: platform-tools   # 'tools' is gone from new SDK managers
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -293,18 +295,20 @@ jobs:
       - uses: actions/checkout@v4
       - name: Self-hosted runner check
         if: runner.environment == 'self-hosted'
-        run: tool/ci/check_runner.sh git curl unzip xz tar
-      - uses: actions/setup-python@v5
-        if: runner.environment == 'self-hosted'
-        with:
-          python-version: '3.12'
+        run: tool/ci/check_runner.sh git curl unzip xz tar python3
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           # Pinned: the tested toolchain (3.50 deprecates flutter/material).
           flutter-version: 3.47.9
           cache: true
-      - run: pip install ziglang
+      # zig (the C cross-compiler) from PyPI, in its own venv: works on GitHub's
+      # image and on a self-hosted Debian/Ubuntu (which refuse a system pip install).
+      - name: zig
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv" || { echo "::error::python3 -m venv failed: install python3-venv on the runner"; exit 1; }
+          "$RUNNER_TEMP/venv/bin/pip" install -q ziglang
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
       - run: tool/build_node.sh arm
         env:
           GUNDIL_UPDATE_SERVER: ${{ vars.GUNDIL_UPDATE_SERVER }}
