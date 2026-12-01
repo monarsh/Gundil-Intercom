@@ -26,6 +26,7 @@
 - Version files for the next release: `pubspec.yaml` (now 1.13.0+38), `packages/intercom_core/pubspec.yaml`, `version.dart`, and the `pubspec.lock` entry. Changelog: `.github/release/changelog/vX.Y.Z.md`.
 - The secret `GUNDIL_UPDATE_SERVER` is set in the repo.
 - Tools on the dev machine: `gh` 2.46.0 (Debian package) is unpacked in `~/.local/bin` and is signed in. Use it to start runs: `gh workflow run build.yml --ref main -f release=vX.Y.Z`. No Dart or Go here: tests run in CI.
+- Self-hosted runner `github-runner` (Linux X64, the user's machine) runs the Linux x64 jobs: test, gateway, server-appimage x64, linux, android, node, test-release, release. Pull requests still use GitHub runners (public repo). `tool/ci/check_runner.sh` fails a job with a clear message when sudo, Docker or a command is missing. Jobs queue on the one runner, so a run can take longer.
 - CI can fail without a code error: no macOS runner ("not acquired by Runner"), `fvp` "Failed to download" on Windows, AppImage runtime download status 618, or Android sdkmanager. Run `gh run rerun <id> --failed`.
 
 ## To do
