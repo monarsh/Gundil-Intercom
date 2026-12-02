@@ -26,11 +26,22 @@
 - Version files for the next release: `pubspec.yaml` (now 1.13.0+38), `packages/intercom_core/pubspec.yaml`, `version.dart`, and the `pubspec.lock` entry. Changelog: `.github/release/changelog/vX.Y.Z.md`.
 - The secret `GUNDIL_UPDATE_SERVER` is set in the repo.
 - Tools on the dev machine: `gh` 2.46.0 (Debian package) is unpacked in `~/.local/bin` and is signed in. Use it to start runs: `gh workflow run build.yml --ref main -f release=vX.Y.Z`. No Dart or Go here: tests run in CI.
-- Self-hosted runner `github-runner` (Linux X64, the user's machine) runs the Linux x64 jobs: test, gateway, server-appimage x64, linux, android, node, test-release, release. Pull requests still use GitHub runners (public repo). `tool/ci/check_runner.sh` fails a job with a clear message when sudo, Docker or a command is missing. Jobs queue on the one runner, so a run can take longer.
+- **Self-hosted runner** `github-runner` (since 2026-12-01): a Debian 13 LXC on the user's Proxmox (community-scripts "GitHub-Runner"), IP 192.168.70.108.
+  - Service `actions-runner.service`; jobs run as user `runner` (passwordless sudo, in group `docker`); installed: zip, python3-venv, docker.io.
+  - It runs the Linux x64 jobs: test, gateway, server-appimage x64, linux, android, node, test-release, release. The release job (and its signing key) now runs there.
+  - Pull requests still use GitHub runners (public repo): `runs-on` picks `ubuntu-latest` for `pull_request`.
+  - `tool/ci/check_runner.sh` runs first on the runner and fails the job with a clear message when sudo, Docker or a command is missing.
+  - Self-hosted only: the android job installs the SDK (`android-actions/setup-android`, packages `platform-tools`); the node job puts zig in a venv; the linux job installs clang, cmake, pkg-config.
+  - Jobs queue on the one runner, so a run can take longer. Last green run: 46592439872 (commit c102b4a).
+- AppImage builds (`tool/build_appimage.sh`, `gateway/packaging/server/build_appimage.sh`) download the AppImage runtime with `curl --retry 5` and pass `--runtime-file`. Before, appimagetool's own download failed with "status code 618".
+- Push from the dev machine: `origin` is SSH (`git@github.com`). If the SSH key is not loaded, push fails with "Permission denied (publickey)".
 - CI can fail without a code error: no macOS runner ("not acquired by Runner"), `fvp` "Failed to download" on Windows, or Android sdkmanager. Run `gh run rerun <id> --failed`.
 
 ## To do
-1. Reinstall the gateway and update server by hand as 1.13.0 (see `.github/release/changelog/v1.13.0.md`).
+1. Reinstall the gateway and update server by hand as 1.13.0 (see `.github/release/changelog/v1.13.0.md`), on every platform (OpenWrt, Linux, Windows):
+   - update the apps first (apps 1.12.6 and older do not see a 1.13.0 gateway as a gateway); the apps need no reinstall;
+   - remove with the 1.12.6 `app-gundil-gateway-uninstall.sh` / `server-gundil-update-server-uninstall.sh` (answer `y`), install with the 1.13.0 `app-gundil-intercom-gateway-deploy.sh` / `server-gundil-intercom-update-server-deploy.sh`, enter the settings again (update server: import the server key);
+   - in progress (2026-12-01): the gateway on the Linux box `user@192.168.70.250` was being removed.
 2. Test on the Android phone on mobile data:
    - ⋮ More → Check network. Before 1.12.5 it showed "NAT: unknown (no STUN server answered)".
    - Pan & tilt on the Tapo C200C through the gateway. Before 1.12.6 it showed "Connection timed out".
