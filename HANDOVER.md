@@ -1,7 +1,7 @@
 # Handover: Gundil Intercom (repo monarsh/Gundil-Intercom, old name p2p-intercom)
 
 ## Project
-- Peer-to-peer two-way audio (and video) intercom. Platforms: Android, iOS, Windows, macOS, Linux, Raspberry Pi and Orange Pi.
+- Peer-to-peer two-way audio (and video) intercom. Platforms: Android, Windows, Linux, Raspberry Pi and Orange Pi. iOS and macOS are no longer built or released (last: 1.13.0); `ios/`, `macos/` and the Apple code stay.
 - Flutter app: `lib/` (UI in `lib/ui/home_page.dart`). Shared Dart core: `packages/intercom_core/`.
 - Go programs in `gateway/`:
   - **gundil-intercom-gateway**: an internet relay that runs headless on a router (OpenWrt/LuCI) or a PC. Its web page is `gateway/gwweb/`.
@@ -14,6 +14,7 @@
 - Release notes: `.github/release/notes.md` and `.github/release/changelog/vX.Y.Z.md`.
 
 ## State
+- Since 2026-12-03 CI has no `ios` and `macos` jobs; a release has 61 files (63 minus the `.ipa` and the macOS zip). The update server still knows the `ios`/`macos` kinds, for old releases.
 - Released and verified: 1.12.0 to 1.13.0. **1.13.0 is Latest.**
 - **1.13.0** (2026-12-01, run 46574894669, 63 files). It renames:
   - gundil gateway → **gundil-intercom-gateway** (files, UCI config `gundil-intercom-gateway`, Windows service GundilIntercomGateway, platform id `gundil-intercom-gateway`);
@@ -35,7 +36,7 @@
   - Jobs queue on the one runner, so a run can take longer. Last green run: 46592439872 (commit c102b4a).
 - AppImage builds (`tool/build_appimage.sh`, `gateway/packaging/server/build_appimage.sh`) download the AppImage runtime with `curl --retry 5` and pass `--runtime-file`. Before, appimagetool's own download failed with "status code 618".
 - Push from the dev machine: `origin` is SSH (`git@github.com`). If the SSH key is not loaded, push fails with "Permission denied (publickey)".
-- CI can fail without a code error: no macOS runner ("not acquired by Runner"), `fvp` "Failed to download" on Windows, or Android sdkmanager. Run `gh run rerun <id> --failed`.
+- CI can fail without a code error: `fvp` "Failed to download" on Windows, or Android sdkmanager. Run `gh run rerun <id> --failed`.
 
 ## To do
 1. Reinstall the gateway and update server by hand as 1.13.0 (see `.github/release/changelog/v1.13.0.md`), on every platform (OpenWrt, Linux, Windows):

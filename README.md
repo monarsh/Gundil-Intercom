@@ -13,11 +13,11 @@ call, Android, Windows and Linux can also turn on their **camera** for video.
 |---|---|---|
 | Android (phone/tablet) | App | Phone's hardware echo canceller (call audio mode) |
 | Windows 10/11 | App + installer | Software echo suppression |
-| iPhone / iPad (iOS 15+) | App (unsigned IPA, sideloaded) | Software echo suppression |
-| Mac (macOS 12+) | App | Software echo suppression |
 | Linux PC (x64) | App | Software echo suppression |
 | Raspberry Pi 4/5, 64-bit OS | App (`linux-arm64`) **or** headless node | Software echo suppression |
 | Orange Pi PC/One/Zero, Raspberry Pi 2/3 or 32-bit OS | Headless node | Software echo suppression |
+
+iPhone/iPad and Mac are no longer built or released: the last release with them is 1.13.0. The code (`ios/`, `macos/`) stays and still builds with Flutter.
 
 ## Features
 
