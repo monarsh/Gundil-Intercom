@@ -9,6 +9,9 @@ foreach ($c in 'git', 'bash') {
     $missing += "- the command '$c' (install Git for Windows, with Git Bash on PATH)"
   }
 }
+if (-not (Test-Path "$env:ProgramFiles\Git\bin\bash.exe")) {
+  $missing += "- Git Bash at $env:ProgramFiles\Git\bin\bash.exe (install Git for Windows for all users)"
+}
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 $vc = $null
 if (Test-Path $vswhere) {
