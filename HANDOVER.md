@@ -1,7 +1,7 @@
 # Handover: Gundil Intercom (repo monarsh/Gundil-Intercom, old name p2p-intercom)
 
 ## Project
-- Peer-to-peer two-way audio (and video) intercom. Platforms: Android, Windows, Linux, Raspberry Pi and Orange Pi. iOS and macOS are no longer built or released (last: 1.13.0); `ios/`, `macos/` and the Apple code stay.
+- Peer-to-peer two-way audio (and video) intercom. Platforms: Android, Windows, Linux x64, Raspberry Pi and Orange Pi (headless node). iOS, macOS and the arm64 desktop app are no longer built or released (last: 1.13.0); their code stays.
 - Flutter app: `lib/` (UI in `lib/ui/home_page.dart`). Shared Dart core: `packages/intercom_core/`.
 - Go programs in `gateway/`:
   - **gundil-intercom-gateway**: an internet relay that runs headless on a router (OpenWrt/LuCI) or a PC. Its web page is `gateway/gwweb/`.
@@ -14,7 +14,7 @@
 - Release notes: `.github/release/notes.md` and `.github/release/changelog/vX.Y.Z.md`.
 
 ## State
-- Since 2026-12-03 CI has no `ios` and `macos` jobs; a release has 61 files (63 minus the `.ipa` and the macOS zip). The update server still knows the `ios`/`macos` kinds, for old releases.
+- Since 2026-12-03 CI has no `ios`, `macos` and `linux-arm64` jobs, and `server-appimage` builds x86_64 only (no ARM runner). A release has 58 files (63 minus the `.ipa`, the macOS zip, the aarch64 AppImage, the linux-arm64 tar.gz and the update server's aarch64 AppImage). ARM files built on x64 stay: Android APKs, node arm/arm64, gateway and update server for ARM and OpenWrt. The update server still knows the `ios`/`macos` kinds, for old releases.
 - Released and verified: 1.12.0 to 1.13.0. **1.13.0 is Latest.**
 - **1.13.0** (2026-12-01, run 46574894669, 63 files). It renames:
   - gundil gateway → **gundil-intercom-gateway** (files, UCI config `gundil-intercom-gateway`, Windows service GundilIntercomGateway, platform id `gundil-intercom-gateway`);
@@ -31,7 +31,7 @@
   - `Gundil-PVE Runner 1` and `2` (Linux X64, on the user's Proxmox; the first was `github-runner`, Debian 13 LXC 192.168.70.108, service `actions-runner.service`, user `runner` with passwordless sudo and group `docker`; installed: zip, python3-venv, docker.io).
   - `Gundil-PC Runner 1` and `2` (Windows X64, the user's PC). Since 2026-12-03 they run the windows job.
   - Linux X64 jobs on the PVE runners: test, gateway, server-appimage x64, linux, android, node, test-release, release. The release job (and its signing key) runs there.
-  - Still on GitHub: linux-arm64 and server-appimage arm (no ARM runner), and every job of a pull request (public repo).
+  - Still on GitHub: every job of a pull request (public repo). No ARM runner, so no ARM-runner jobs.
   - `tool/ci/check_runner.sh` (Linux) and `tool/ci/check_runner.ps1` (Windows) run first and fail the job with a clear message when a tool is missing.
   - Self-hosted only: the android job installs the SDK (`android-actions/setup-android`, packages `platform-tools`); the node job puts zig in a venv; the linux job installs clang, cmake, pkg-config.
 - AppImage builds (`tool/build_appimage.sh`, `gateway/packaging/server/build_appimage.sh`) download the AppImage runtime with `curl --retry 5` and pass `--runtime-file`. Before, appimagetool's own download failed with "status code 618".

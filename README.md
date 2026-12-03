@@ -14,10 +14,10 @@ call, Android, Windows and Linux can also turn on their **camera** for video.
 | Android (phone/tablet) | App | Phone's hardware echo canceller (call audio mode) |
 | Windows 10/11 | App + installer | Software echo suppression |
 | Linux PC (x64) | App | Software echo suppression |
-| Raspberry Pi 4/5, 64-bit OS | App (`linux-arm64`) **or** headless node | Software echo suppression |
+| Raspberry Pi 4/5, 64-bit OS | Headless node | Software echo suppression |
 | Orange Pi PC/One/Zero, Raspberry Pi 2/3 or 32-bit OS | Headless node | Software echo suppression |
 
-iPhone/iPad and Mac are no longer built or released: the last release with them is 1.13.0. The code (`ios/`, `macos/`) stays and still builds with Flutter.
+iPhone/iPad, Mac and the desktop app for 64-bit ARM (Raspberry Pi 4/5 `linux-arm64`, aarch64 AppImage) are no longer built or released: the last release with them is 1.13.0. The code (`ios/`, `macos/`) stays and still builds with Flutter.
 
 ## Features
 
@@ -620,8 +620,8 @@ flutter build linux --release
 ./build/linux/x64/release/bundle/gundil_intercom
 ```
 
-**Linux AppImage** (one file that runs on most distributions, x86_64 or
-aarch64/Raspberry Pi 4–5):
+**Linux AppImage** (one file that runs on most distributions, x86_64; the
+script also builds aarch64 on an ARM machine):
 
 ```bash
 flutter build linux --release
@@ -663,8 +663,8 @@ adb install build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 ```
 
 Every push runs `.github/workflows/build.yml`, which tests the code and uploads
-these artifacts: Linux **AppImages** for x86_64 and aarch64 (Raspberry Pi
-4/5), Linux x64 and arm64 tarballs, the Windows installer (`gundil-intercom-windows-setup`), a
+these artifacts: the Linux x86_64 **AppImage** and x64 tarball (the arm64
+desktop app is no longer built: last release 1.13.0), the Windows installer (`gundil-intercom-windows-setup`), a
 portable Windows folder, Android APKs, and the headless node for 32-bit and
 64-bit ARM boards.
 

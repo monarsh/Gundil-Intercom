@@ -118,13 +118,9 @@ jobs:
           path: gateway/dist-server/*
 
   server-appimage:
-    # The update server as an AppImage, built on each CPU.
+    # The update server as an AppImage (x86_64; no ARM runner, so no aarch64).
     needs: test
-    strategy:
-      matrix:
-        runner: [ubuntu-latest, ubuntu-24.04-arm]
-    # The x64 leg uses the self-hosted runner, except for pull requests.
-    runs-on: ${{ matrix.runner == 'ubuntu-latest' && github.event_name != 'pull_request' && fromJSON('["self-hosted","Linux","X64"]') || matrix.runner }}
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64"]') }}
     steps:
       - uses: actions/checkout@v4
       - name: Self-hosted runner check
@@ -141,7 +137,7 @@ jobs:
           gateway/packaging/server/build_appimage.sh "$V" "${{ vars.GUNDIL_RELEASE_KEY }}"
       - uses: actions/upload-artifact@v4
         with:
-          name: gundil-intercom-update-server-appimage-${{ matrix.runner }}
+          name: gundil-intercom-update-server-appimage-x86_64
           path: gateway/dist-server/*.AppImage
 
   linux:
@@ -170,30 +166,6 @@ jobs:
         with:
           name: gundil-intercom-appimage-x86_64
           path: build/GundilIntercom-*-x86_64.AppImage
-
-  linux-arm64:
-    # Desktop app for Raspberry Pi 4/5 (and other boards) with a 64-bit OS.
-    needs: test
-    runs-on: ubuntu-24.04-arm
-    steps:
-      - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev
-      - name: Install Flutter (git checkout; there is no arm64 archive)
-        run: |
-          git clone --depth 1 --branch 3.47.9 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
-          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
-      - run: flutter --version
-      - run: flutter build linux --release --dart-define=GUNDIL_UPDATE_SERVER=${{ vars.GUNDIL_UPDATE_SERVER }} --dart-define=GUNDIL_RELEASE_KEY=${{ vars.GUNDIL_RELEASE_KEY }}
-      - run: tar -C build/linux/arm64/release -czf gundil-intercom-linux-arm64.tar.gz bundle
-      - uses: actions/upload-artifact@v4
-        with:
-          name: gundil-intercom-linux-arm64
-          path: gundil-intercom-linux-arm64.tar.gz
-      - run: tool/build_appimage.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: gundil-intercom-appimage-aarch64
-          path: build/GundilIntercom-*-aarch64.AppImage
 
   windows:
     needs: test
@@ -389,7 +361,7 @@ jobs:
     if: >-
       startsWith(github.ref, 'refs/tags/v') ||
       (github.event_name == 'workflow_dispatch' && inputs.release != '')
-    needs: [linux, linux-arm64, windows, android, node, gateway, server-appimage]
+    needs: [linux, windows, android, node, gateway, server-appimage]
     runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64"]') }}
     permissions:
       contents: write
@@ -415,9 +387,7 @@ jobs:
           done
           cp "$A/gundil-intercom-android/app-release.apk" "dist/Gundil_Intercom-$V-android-universal.apk"
           cp "$A"/gundil-intercom-appimage-x86_64/*.AppImage "dist/gundil-intercom-$V-x86_64.AppImage"
-          cp "$A"/gundil-intercom-appimage-aarch64/*.AppImage "dist/gundil-intercom-$V-aarch64.AppImage"
           cp "$A/gundil-intercom-linux-x64/gundil-intercom-linux-x64.tar.gz" "dist/gundil-intercom-$V-linux-x64.tar.gz"
-          cp "$A/gundil-intercom-linux-arm64/gundil-intercom-linux-arm64.tar.gz" "dist/gundil-intercom-$V-linux-arm64.tar.gz"
           cp "$A/gundil-intercom-node-linux-arm/gundil-intercom-node-linux-arm.tar.gz" "dist/gundil-intercom-node-$V-linux-arm.tar.gz"
           cp "$A/gundil-intercom-node-linux-arm64/gundil-intercom-node-linux-arm64.tar.gz" "dist/gundil-intercom-node-$V-linux-arm64.tar.gz"
           cp "$A"/gundil-intercom-gateway/gundil-intercom-gateway-* dist/

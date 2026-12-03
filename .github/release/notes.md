@@ -10,7 +10,6 @@ Intercoms find each other automatically on the same Wi-Fi/LAN. No server, no acc
 | **Windows 10/11** | `app-Gundil_Intercom-VERSION-windows-x64-setup.exe` (installer). Portable alternative: `…-windows-x64-portable.zip` |
 | **Android** phone/tablet | `app-Gundil_Intercom-VERSION-android-arm64-v8a.apk` (most phones). If unsure: `…-android-universal.apk` |
 | **Linux PC** (x86_64) | `app-gundil-intercom-VERSION-x86_64.AppImage` (`chmod +x` it and run). Or `…-linux-x64.tar.gz` |
-| **Raspberry Pi 4/5** with desktop, 64-bit OS | `app-gundil-intercom-VERSION-aarch64.AppImage`. Or `…-linux-arm64.tar.gz` |
 | **Orange Pi PC**, Raspberry Pi with 32-bit OS, no screen | `app-gundil-intercom-node-VERSION-linux-arm.tar.gz` (headless node, see below) |
 | Raspberry Pi / Orange Pi with 64-bit OS, no screen | `app-gundil-intercom-node-VERSION-linux-arm64.tar.gz` |
 
@@ -40,7 +39,7 @@ Intercoms find each other automatically on the same Wi-Fi/LAN. No server, no acc
 | OpenWrt router (older, `opkg`) | `…-openwrt-aarch64.ipk` (or `…-arm`, `…-mipsel`, `…-mips`, `…-x86_64`) |
 | OpenWrt web page (LuCI: **Services → Gundil Intercom update server**), together with one of the above | `server-gundil-intercom-update-server-VERSION-openwrt25-luci.apk` / `…-openwrt-luci.ipk` |
 | Windows PC (a service) | `server-gundil-intercom-update-server-VERSION-windows-x86_64.zip` (or `…-arm64.zip`) |
-| Any desktop Linux, one file | `server-gundil-intercom-update-server-VERSION-x86_64.AppImage` (or `…-aarch64.AppImage`) |
+| Any desktop Linux, one file | `server-gundil-intercom-update-server-VERSION-x86_64.AppImage` |
 | Your computer: install or remove over SSH | `server-gundil-intercom-update-server-deploy.sh` (`./server-gundil-intercom-update-server-deploy.sh root@192.168.1.1`), `server-gundil-intercom-update-server-uninstall.sh` (keeps the data and server key unless `--purge`) |
 | Your computer: deploy over SSH, reset the portal | `server-gundil-intercom-update-server-VERSION-tools.zip` (`deploy.sh`, `reset-portal.sh`, `reset-portal.ps1`, the web page) |
 
