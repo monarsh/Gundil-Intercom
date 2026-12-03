@@ -27,13 +27,13 @@
 - Version files for the next release: `pubspec.yaml` (now 1.13.0+38), `packages/intercom_core/pubspec.yaml`, `version.dart`, and the `pubspec.lock` entry. Changelog: `.github/release/changelog/vX.Y.Z.md`.
 - The secret `GUNDIL_UPDATE_SERVER` is set in the repo.
 - Tools on the dev machine: `gh` 2.46.0 (Debian package) is unpacked in `~/.local/bin` and is signed in. Use it to start runs: `gh workflow run build.yml --ref main -f release=vX.Y.Z`. No Dart or Go here: tests run in CI.
-- **Self-hosted runner** `github-runner` (since 2026-12-01): a Debian 13 LXC on the user's Proxmox (community-scripts "GitHub-Runner"), IP 192.168.70.108.
-  - Service `actions-runner.service`; jobs run as user `runner` (passwordless sudo, in group `docker`); installed: zip, python3-venv, docker.io.
-  - It runs the Linux x64 jobs: test, gateway, server-appimage x64, linux, android, node, test-release, release. The release job (and its signing key) now runs there.
-  - Pull requests still use GitHub runners (public repo): `runs-on` picks `ubuntu-latest` for `pull_request`.
-  - `tool/ci/check_runner.sh` runs first on the runner and fails the job with a clear message when sudo, Docker or a command is missing.
+- **Self-hosted runners** (repo runners; check with `gh api repos/monarsh/Gundil-Intercom/actions/runners`):
+  - `Gundil-PVE Runner 1` and `2` (Linux X64, on the user's Proxmox; the first was `github-runner`, Debian 13 LXC 192.168.70.108, service `actions-runner.service`, user `runner` with passwordless sudo and group `docker`; installed: zip, python3-venv, docker.io).
+  - `Gundil-PC Runner 1` and `2` (Windows X64, the user's PC). Since 2026-12-03 they run the windows job.
+  - Linux X64 jobs on the PVE runners: test, gateway, server-appimage x64, linux, android, node, test-release, release. The release job (and its signing key) runs there.
+  - Still on GitHub: linux-arm64 and server-appimage arm (no ARM runner), and every job of a pull request (public repo).
+  - `tool/ci/check_runner.sh` (Linux) and `tool/ci/check_runner.ps1` (Windows) run first and fail the job with a clear message when a tool is missing.
   - Self-hosted only: the android job installs the SDK (`android-actions/setup-android`, packages `platform-tools`); the node job puts zig in a venv; the linux job installs clang, cmake, pkg-config.
-  - Jobs queue on the one runner, so a run can take longer. Last green run: 46592439872 (commit c102b4a).
 - AppImage builds (`tool/build_appimage.sh`, `gateway/packaging/server/build_appimage.sh`) download the AppImage runtime with `curl --retry 5` and pass `--runtime-file`. Before, appimagetool's own download failed with "status code 618".
 - Push from the dev machine: `origin` is SSH (`git@github.com`). If the SSH key is not loaded, push fails with "Permission denied (publickey)".
 - CI can fail without a code error: `fvp` "Failed to download" on Windows, or Android sdkmanager. Run `gh run rerun <id> --failed`.

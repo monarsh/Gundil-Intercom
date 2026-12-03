@@ -197,9 +197,13 @@ jobs:
 
   windows:
     needs: test
-    runs-on: windows-latest
+    runs-on: ${{ github.event_name == 'pull_request' && 'windows-latest' || fromJSON('["self-hosted","Windows","X64"]') }}
     steps:
       - uses: actions/checkout@v4
+      - name: Self-hosted runner check
+        if: runner.environment == 'self-hosted'
+        shell: powershell   # Windows PowerShell: always there, unlike pwsh
+        run: '& tool/ci/check_runner.ps1'
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
