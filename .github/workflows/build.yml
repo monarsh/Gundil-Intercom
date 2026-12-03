@@ -2,7 +2,8 @@ name: build
 
 on:
   push:
-  pull_request:
+  # No pull_request: every job runs on the self-hosted runners, and a fork's
+  # pull request must not run its code there.
   workflow_dispatch:
     inputs:
       release:
@@ -16,11 +17,10 @@ on:
 
 jobs:
   test:
-    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64"]') }}
+    runs-on: [self-hosted, Linux, X64]
     steps:
       - uses: actions/checkout@v4
       - name: Self-hosted runner check
-        if: runner.environment == 'self-hosted'
         run: tool/ci/check_runner.sh git curl unzip xz tar
       - uses: subosito/flutter-action@v2
         with:
@@ -43,11 +43,10 @@ jobs:
   gateway:
     # gundil-intercom-gateway: the camera gateway for OpenWrt, Linux and Windows.
     needs: test
-    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64"]') }}
+    runs-on: [self-hosted, Linux, X64]
     steps:
       - uses: actions/checkout@v4
       - name: Self-hosted runner check
-        if: runner.environment == 'self-hosted'
         run: tool/ci/check_runner.sh git curl unzip xz tar zip sudo docker
       - uses: actions/setup-go@v5
         with:
@@ -120,11 +119,10 @@ jobs:
   server-appimage:
     # The update server as an AppImage (x86_64; no ARM runner, so no aarch64).
     needs: test
-    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64"]') }}
+    runs-on: [self-hosted, Linux, X64]
     steps:
       - uses: actions/checkout@v4
       - name: Self-hosted runner check
-        if: runner.environment == 'self-hosted'
         run: tool/ci/check_runner.sh git curl unzip xz tar
       - uses: actions/setup-go@v5
         with:
@@ -142,11 +140,10 @@ jobs:
 
   linux:
     needs: test
-    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64"]') }}
+    runs-on: [self-hosted, Linux, X64]
     steps:
       - uses: actions/checkout@v4
       - name: Self-hosted runner check
-        if: runner.environment == 'self-hosted'
         run: tool/ci/check_runner.sh git curl unzip xz tar sudo
       - run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev
       - uses: subosito/flutter-action@v2
@@ -169,11 +166,10 @@ jobs:
 
   windows:
     needs: test
-    runs-on: ${{ github.event_name == 'pull_request' && 'windows-latest' || fromJSON('["self-hosted","Windows","X64"]') }}
+    runs-on: [self-hosted, Windows, X64]
     steps:
       - uses: actions/checkout@v4
       - name: Self-hosted runner check
-        if: runner.environment == 'self-hosted'
         shell: powershell   # Windows PowerShell: always there, unlike pwsh
         run: '& tool/ci/check_runner.ps1'
       - uses: subosito/flutter-action@v2
@@ -209,11 +205,10 @@ jobs:
 
   android:
     needs: test
-    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64"]') }}
+    runs-on: [self-hosted, Linux, X64]
     steps:
       - uses: actions/checkout@v4
       - name: Self-hosted runner check
-        if: runner.environment == 'self-hosted'
         run: tool/ci/check_runner.sh git curl unzip xz tar
       - uses: actions/setup-java@v4
         with:
@@ -221,7 +216,6 @@ jobs:
           java-version: '17'
       # GitHub's image has the Android SDK; a self-hosted runner may not.
       - uses: android-actions/setup-android@v3
-        if: runner.environment == 'self-hosted'
         with:
           packages: platform-tools   # 'tools' is gone from new SDK managers
       - uses: subosito/flutter-action@v2
@@ -266,11 +260,10 @@ jobs:
   node:
     # Headless node for Orange Pi / Raspberry Pi (32-bit and 64-bit ARM).
     needs: test
-    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64"]') }}
+    runs-on: [self-hosted, Linux, X64]
     steps:
       - uses: actions/checkout@v4
       - name: Self-hosted runner check
-        if: runner.environment == 'self-hosted'
         run: tool/ci/check_runner.sh git curl unzip xz tar python3
       - uses: subosito/flutter-action@v2
         with:
@@ -310,13 +303,12 @@ jobs:
     # update server, self-update and "newest release" all skip pre-releases.
     if: github.event_name == 'workflow_dispatch' && inputs.test != ''
     needs: [android, gateway, server-appimage]
-    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64"]') }}
+    runs-on: [self-hosted, Linux, X64]
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
       - name: Self-hosted runner check
-        if: runner.environment == 'self-hosted'
         run: tool/ci/check_runner.sh git
       - uses: actions/download-artifact@v4
         with:
@@ -362,13 +354,12 @@ jobs:
       startsWith(github.ref, 'refs/tags/v') ||
       (github.event_name == 'workflow_dispatch' && inputs.release != '')
     needs: [linux, windows, android, node, gateway, server-appimage]
-    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64"]') }}
+    runs-on: [self-hosted, Linux, X64]
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
       - name: Self-hosted runner check
-        if: runner.environment == 'self-hosted'
         run: tool/ci/check_runner.sh git zip
       - uses: actions/download-artifact@v4
         with:

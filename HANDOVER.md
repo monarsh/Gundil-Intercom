@@ -31,9 +31,9 @@
   - `Gundil-PVE Runner 1` and `2` (Linux X64, on the user's Proxmox; the first was `github-runner`, Debian 13 LXC 192.168.70.108, service `actions-runner.service`, user `runner` with passwordless sudo and group `docker`; installed: zip, python3-venv, docker.io).
   - `Gundil-PC Runner 1` and `2` (Windows X64, the user's PC). Since 2026-12-03 they run the windows job.
   - Linux X64 jobs on the PVE runners: test, gateway, server-appimage x64, linux, android, node, test-release, release. The release job (and its signing key) runs there.
-  - Still on GitHub: every job of a pull request (public repo). No ARM runner, so no ARM-runner jobs.
+  - **Every job runs on a self-hosted runner. No GitHub-hosted runner.** Ask the user before using one. CI has no `pull_request` trigger, so a fork's code never runs on these runners.
   - `tool/ci/check_runner.sh` (Linux) and `tool/ci/check_runner.ps1` (Windows) run first and fail the job with a clear message when a tool is missing.
-  - Self-hosted only: the android job installs the SDK (`android-actions/setup-android`, packages `platform-tools`); the node job puts zig in a venv; the linux job installs clang, cmake, pkg-config.
+  - The android job installs the SDK (`android-actions/setup-android`, packages `platform-tools`); the node job puts zig in a venv; the linux job installs clang, cmake, pkg-config.
 - AppImage builds (`tool/build_appimage.sh`, `gateway/packaging/server/build_appimage.sh`) download the AppImage runtime with `curl --retry 5` and pass `--runtime-file`. Before, appimagetool's own download failed with "status code 618".
 - Push from the dev machine: `origin` is SSH (`git@github.com`). If the SSH key is not loaded, push fails with "Permission denied (publickey)".
 - CI can fail without a code error: `fvp` "Failed to download" on Windows, or Android sdkmanager. Run `gh run rerun <id> --failed`.
@@ -49,6 +49,7 @@
 3. If either still fails, read the phone's debug log (`net`, `STUN`, `ptz` lines) to find the cause.
 
 ## Rules
+- Use only the self-hosted runners. Ask before using a GitHub-hosted runner.
 - Ask before any build or release. The user may want a test build (`-test.N`) first, for a physical test.
 - Push only to `main`.
 - Never commit the keystore. Never touch the release private key.
