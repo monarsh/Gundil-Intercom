@@ -25,13 +25,15 @@ class FakeRelay {
               final f = (m[2] as Map).cast<String, Object?>();
               subs[id] = f;
               for (final e in _stored) {
-                if (_matches(f, e)) ws.add(jsonEncode(['EVENT', id, e]));
+                if (_matches(f, e)) {
+                  _send(ws, jsonEncode(['EVENT', id, e]));
+                }
               }
-              ws.add(jsonEncode(['EOSE', id]));
+              _send(ws, jsonEncode(['EOSE', id]));
             case 'EVENT':
               final e = (m[1] as Map).cast<String, Object?>();
               received.add(e);
-              ws.add(jsonEncode(['OK', e['id'], true, '']));
+              _send(ws, jsonEncode(['OK', e['id'], true, '']));
               final kind = e['kind'] as int;
               if (kind >= 30000 && kind < 40000) {
                 String d(Map<String, Object?> x) =>
@@ -53,7 +55,7 @@ class FakeRelay {
               for (final c in _subs.entries) {
                 for (final s in c.value.entries) {
                   if (_matches(s.value, e)) {
-                    c.key.add(jsonEncode(['EVENT', s.key, e]));
+                    _send(c.key, jsonEncode(['EVENT', s.key, e]));
                   }
                 }
               }
@@ -104,5 +106,16 @@ class FakeRelay {
   Future<void> close() async {
     await kick();
     await _server.close(force: true);
+  }
+
+  /// Sends unless the client has gone: a test may drop the relay while a
+  /// reply is on its way, and writing to a closed socket throws.
+  static void _send(WebSocket ws, String m) {
+    if (ws.closeCode != null) return;
+    try {
+      ws.add(m);
+    } on StateError {
+      // Closed between the check and the write.
+    }
   }
 }
