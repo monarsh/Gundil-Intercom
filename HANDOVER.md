@@ -14,6 +14,11 @@
 - Release notes: `.github/release/notes.md` and `.github/release/changelog/vX.Y.Z.md`.
 
 ## State
+- **Unreleased on `main` since 1.13.0** (no app code change, only CI, tests and docs):
+  - no iOS, macOS or arm64 desktop builds; the next release has 58 files (details below);
+  - every CI job on self-hosted runners; last green run 47317040590 (commit aed682c), all 7 build jobs passed;
+  - test fix: `packages/intercom_core/test/support/fake_relay.dart` skips sends to a closed client (flaky "StreamSink is closed").
+  - The next release would be 1.13.1: bump the version files and add `.github/release/changelog/v1.13.1.md`. Ask first.
 - Since 2026-12-03 CI has no `ios`, `macos` and `linux-arm64` jobs, and `server-appimage` builds x86_64 only (no ARM runner). A release has 58 files (63 minus the `.ipa`, the macOS zip, the aarch64 AppImage, the linux-arm64 tar.gz and the update server's aarch64 AppImage). ARM files built on x64 stay: Android APKs, node arm/arm64, gateway and update server for ARM and OpenWrt. The update server still knows the `ios`/`macos` kinds, for old releases.
 - Released and verified: 1.12.0 to 1.13.0. **1.13.0 is Latest.**
 - **1.13.0** (2026-12-01, run 46574894669, 63 files). It renames:
@@ -26,6 +31,7 @@
 - **1.12.5**: STUN retry on a new UDP socket when no server answers (`internet_service.dart`, `gateway/mux_holder.go`). The debug log tells why each STUN server failed.
 - Version files for the next release: `pubspec.yaml` (now 1.13.0+38), `packages/intercom_core/pubspec.yaml`, `version.dart`, and the `pubspec.lock` entry. Changelog: `.github/release/changelog/vX.Y.Z.md`.
 - The secret `GUNDIL_UPDATE_SERVER` is set in the repo.
+- **Cloud sessions:** the dev machine's `gh` sign-in and SSH key are not there. Check with `gh auth status` and `git push --dry-run`; if either fails, ask the user (for example to run `gh auth login`). The user's runners are on their LAN: a cloud session only sees them through GitHub (`gh run`, `gh api .../actions/runners`).
 - Tools on the dev machine: `gh` 2.46.0 (Debian package) is unpacked in `~/.local/bin` and is signed in. Use it to start runs: `gh workflow run build.yml --ref main -f release=vX.Y.Z`. No Dart or Go here: tests run in CI.
 - **Self-hosted runners** (repo runners; check with `gh api repos/monarsh/Gundil-Intercom/actions/runners`):
   - `Gundil-PVE Runner 1` and `2` (Linux X64, on the user's Proxmox; the first was `github-runner`, Debian 13 LXC 192.168.70.108, service `actions-runner.service`, user `runner` with passwordless sudo and group `docker`; installed: zip, python3-venv, docker.io).
@@ -37,7 +43,7 @@
   - `tool/ci/check_runner.sh` (Linux) and `tool/ci/check_runner.ps1` (Windows) run first and fail the job with a clear message when a tool is missing.
   - The android job installs the SDK (`android-actions/setup-android`, packages `platform-tools`); the node job puts zig in a venv; the linux job installs clang, cmake, pkg-config.
 - AppImage builds (`tool/build_appimage.sh`, `gateway/packaging/server/build_appimage.sh`) download the AppImage runtime with `curl --retry 5` and pass `--runtime-file`. Before, appimagetool's own download failed with "status code 618".
-- Push from the dev machine: `origin` is SSH (`git@github.com`). If the SSH key is not loaded, push fails with "Permission denied (publickey)".
+- Push from the dev machine: `origin` is SSH (`git@github.com`), key `~/.ssh/git.pem` set in `~/.ssh/config` (mode 600), GitHub host keys in `~/.ssh/known_hosts`.
 - CI can fail without a code error: `fvp` "Failed to download" on Windows, or Android sdkmanager. Run `gh run rerun <id> --failed`.
 
 ## To do
@@ -51,13 +57,14 @@
 3. If either still fails, read the phone's debug log (`net`, `STUN`, `ptz` lines) to find the cause.
 
 ## Rules
+- When a build fails, the user allows: fix, push the fix to `main`, rerun, until green. Stop and tell the user when the runner itself needs a tool.
 - Use only the self-hosted runners. Ask before using a GitHub-hosted runner.
 - Ask before any build or release. The user may want a test build (`-test.N`) first, for a physical test.
 - Push only to `main`.
 - Never commit the keystore. Never touch the release private key.
 - Don't download or run external binaries.
 - No model names in commits or code.
-- Reply style (Simplified Technical English; Malay or English):
+- Reply style: always reply in **English** (the user may write in Malay). Simplified Technical English:
   - answer first, then the reason, then the steps;
   - at most 15 lines; one idea per sentence, at most 20 words;
   - active voice; write steps as commands;
