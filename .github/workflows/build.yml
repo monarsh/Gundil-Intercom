@@ -175,16 +175,23 @@ jobs:
         shell: cmd
         run: powershell -NoProfile -ExecutionPolicy Bypass -File tool\ci\check_runner.ps1
       # Git Bash first on PATH: otherwise `bash` is WSL's C:\Windows\System32\bash.exe,
-      # which can't read Windows paths (flutter-action's scripts need bash).
+      # which can't read Windows paths (the Flutter step below uses bash).
       - name: Git Bash first on PATH
         shell: cmd
         run: echo C:\Program Files\Git\bin>>"%GITHUB_PATH%"
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          # Pinned: the tested toolchain (3.50 deprecates flutter/material).
-          flutter-version: 3.47.9
-          cache: true
+      # Flutter as a git checkout, kept in the runner's tool cache. Not
+      # flutter-action: its unzip can't write the SDK's long paths on Windows.
+      - name: Flutter 3.47.9 (git checkout)
+        shell: bash
+        run: |
+          d="$RUNNER_TOOL_CACHE/flutter-3.47.9"
+          if [ ! -f "$d/bin/flutter.bat" ] || [ "$(git -C "$d" describe --tags 2>/dev/null)" != 3.47.9 ]; then
+            rm -rf "$d"
+            git -c core.longpaths=true clone --depth 1 --branch 3.47.9 https://github.com/flutter/flutter.git "$d"
+            git -C "$d" config core.longpaths true
+          fi
+          cygpath -w "$d/bin" >> "$GITHUB_PATH"
+      - run: flutter --version
       - run: flutter build windows --release --dart-define=GUNDIL_UPDATE_SERVER=${{ vars.GUNDIL_UPDATE_SERVER }} --dart-define=GUNDIL_RELEASE_KEY=${{ vars.GUNDIL_RELEASE_KEY }}
       - name: Bundle Visual C++ runtime (app-local)
         shell: pwsh
