@@ -12,6 +12,15 @@ foreach ($c in 'git', 'bash') {
 if (-not (Test-Path "$env:ProgramFiles\Git\bin\bash.exe")) {
   $missing += "- Git Bash at $env:ProgramFiles\Git\bin\bash.exe (install Git for Windows for all users)"
 }
+# flutter-action's script needs these (GitHub's image has them).
+if (-not (Get-Command jq -ErrorAction SilentlyContinue)) {
+  $missing += "- jq on PATH for the runner service (as Administrator: winget install jqlang.jq --scope machine; restart the runner)"
+}
+foreach ($t in 'curl', 'unzip', 'tar') {
+  if (-not (Test-Path "$env:ProgramFiles\Git\usr\bin\$t.exe") -and -not (Get-Command $t -ErrorAction SilentlyContinue)) {
+    $missing += "- the command '$t' (comes with Git for Windows)"
+  }
+}
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 $vc = $null
 if (Test-Path $vswhere) {
@@ -41,4 +50,4 @@ if ($missing.Count -gt 0) {
   Write-Output $text
   exit 1
 }
-Write-Output "Self-hosted Windows runner has: git, bash, MSVC ($vc), VC++ runtime, Inno Setup or choco, symlinks"
+Write-Output "Self-hosted Windows runner has: git, bash, jq, curl, unzip, tar, MSVC ($vc), VC++ runtime, Inno Setup or choco, symlinks"
