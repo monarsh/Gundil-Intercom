@@ -29,7 +29,9 @@
 - Tools on the dev machine: `gh` 2.46.0 (Debian package) is unpacked in `~/.local/bin` and is signed in. Use it to start runs: `gh workflow run build.yml --ref main -f release=vX.Y.Z`. No Dart or Go here: tests run in CI.
 - **Self-hosted runners** (repo runners; check with `gh api repos/monarsh/Gundil-Intercom/actions/runners`):
   - `Gundil-PVE Runner 1` and `2` (Linux X64, on the user's Proxmox; the first was `github-runner`, Debian 13 LXC 192.168.70.108, service `actions-runner.service`, user `runner` with passwordless sudo and group `docker`; installed: zip, python3-venv, docker.io).
-  - `Gundil-PC Runner 1` and `2` (Windows X64, the user's PC). Since 2026-12-03 they run the windows job.
+  - `RnD-PC Runner 1` and `2` (Windows X64, since 2026-12-04; replaced Gundil-PC). They run the windows job. Installed: Git for Windows, Visual Studio with C++, VC++ runtime, Developer Mode, PowerShell 7, Inno Setup 6 (all users), jq, GnuWin32 unzip.
+  - Windows job: the runner check runs with `powershell -ExecutionPolicy Bypass`; Git Bash goes first on PATH (else `bash` is WSL's); Flutter is a `git clone` of 3.47.9 in the tool cache (flutter-action's unzip fails on the SDK's long paths).
+  - Each runner has its own pub cache (`runner.tool_cache/pub-cache`): two runners on one machine broke each other's builds.
   - Linux X64 jobs on the PVE runners: test, gateway, server-appimage x64, linux, android, node, test-release, release. The release job (and its signing key) runs there.
   - **Every job runs on a self-hosted runner. No GitHub-hosted runner.** Ask the user before using one. CI has no `pull_request` trigger, so a fork's code never runs on these runners.
   - `tool/ci/check_runner.sh` (Linux) and `tool/ci/check_runner.ps1` (Windows) run first and fail the job with a clear message when a tool is missing.
