@@ -28,6 +28,9 @@ jobs:
           # Pinned: the tested toolchain (3.50 deprecates flutter/material).
           flutter-version: 3.47.9
           cache: true
+          # Per runner: two runners on one machine share ~/.pub-cache and
+          # break each other's builds ("Failed to create MD5 hash ... No such file").
+          pub-cache-path: ${{ runner.tool_cache }}/pub-cache
       - run: flutter pub get
       - run: (cd packages/intercom_core && dart pub get)
       - run: (cd packages/intercom_audio && flutter pub get)
@@ -152,6 +155,9 @@ jobs:
           # Pinned: the tested toolchain (3.50 deprecates flutter/material).
           flutter-version: 3.47.9
           cache: true
+          # Per runner: two runners on one machine share ~/.pub-cache and
+          # break each other's builds ("Failed to create MD5 hash ... No such file").
+          pub-cache-path: ${{ runner.tool_cache }}/pub-cache
       - run: flutter build linux --release --dart-define=GUNDIL_UPDATE_SERVER=${{ vars.GUNDIL_UPDATE_SERVER }} --dart-define=GUNDIL_RELEASE_KEY=${{ vars.GUNDIL_RELEASE_KEY }}
       - run: tar -C build/linux/x64/release -czf gundil-intercom-linux-x64.tar.gz bundle
       - uses: actions/upload-artifact@v4
@@ -191,6 +197,7 @@ jobs:
             git -C "$d" config core.longpaths true
           fi
           cygpath -w "$d/bin" >> "$GITHUB_PATH"
+          echo "PUB_CACHE=$(cygpath -w "$RUNNER_TOOL_CACHE/pub-cache")" >> "$GITHUB_ENV"   # per runner
       - run: flutter --version
       - run: flutter build windows --release --dart-define=GUNDIL_UPDATE_SERVER=${{ vars.GUNDIL_UPDATE_SERVER }} --dart-define=GUNDIL_RELEASE_KEY=${{ vars.GUNDIL_RELEASE_KEY }}
       - name: Bundle Visual C++ runtime (app-local)
@@ -238,6 +245,9 @@ jobs:
           # Pinned: the tested toolchain (3.50 deprecates flutter/material).
           flutter-version: 3.47.9
           cache: true
+          # Per runner: two runners on one machine share ~/.pub-cache and
+          # break each other's builds ("Failed to create MD5 hash ... No such file").
+          pub-cache-path: ${{ runner.tool_cache }}/pub-cache
       # One fixed signing key from repository secrets: Android refuses to
       # install an update signed with a different key than the app on the
       # phone. A release must never go out with a throw-away key.
@@ -285,6 +295,9 @@ jobs:
           # Pinned: the tested toolchain (3.50 deprecates flutter/material).
           flutter-version: 3.47.9
           cache: true
+          # Per runner: two runners on one machine share ~/.pub-cache and
+          # break each other's builds ("Failed to create MD5 hash ... No such file").
+          pub-cache-path: ${{ runner.tool_cache }}/pub-cache
       # zig (the C cross-compiler) from PyPI, in its own venv: works on GitHub's
       # image and on a self-hosted Debian/Ubuntu (which refuse a system pip install).
       - name: zig
