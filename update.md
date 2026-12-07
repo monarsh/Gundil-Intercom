@@ -5,6 +5,21 @@ Versions follow Semantic Versioning: MAJOR.MINOR.PATCH.
 - MINOR: new feature, no break.
 - PATCH: fix, no new feature.
 
+The CI release job copies the section of the released version into the GitHub release.
+
+## 0.2.0 — 2026-12-07
+- Add the Flutter app, ported from Gundil-Intercom 1.13.0.
+- Keep the peer intercom: LAN discovery, saved peers by IP or host name, groups, calls, video calls, encryption, password.
+- Add self-update from GitHub releases. Check SHA256SUMS.txt and its signature.
+- Add the "Install automatically" update setting. Default: off.
+- Add the Debian package (Debian, Ubuntu, Linux Mint). It updates itself with pkexec and apt-get.
+- Keep the AppImage, tar.gz, Windows setup, Windows portable zip, and Android APKs (per CPU and universal).
+- Set Android minimum to 7.0 (API 24) for car head units. Do not require a touchscreen, microphone or telephony.
+- Keep the old app id and Android version code sequence (0.2.0 = 39). The app installs over the old Gundil Intercom app with the same signing key.
+- Remove RTSP and Tapo cameras, the update server client, the gateway, internet calls, STUN, UDP hole punching and home-key pairing.
+- Remove iOS, macOS and the headless node.
+- Build every platform on GitHub-hosted runners.
+
 ## 0.1.0 — 2026-12-07
 - Add project rules in `CLAUDE.md`.
 - Add `VERSION` file.

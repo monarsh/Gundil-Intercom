@@ -1,0 +1,201 @@
+name: build
+
+# Builds every platform on GitHub-hosted runners. A release (run by hand
+# with "release", e.g. v0.2.0) publishes the files on GitHub, where the
+# apps' self-update finds them.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Publish a GitHub Release with this tag (e.g. v0.2.0). It must match the version in pubspec.yaml. Leave empty for a normal build.'
+        required: false
+        default: ''
+
+env:
+  FLUTTER_VERSION: 3.47.9
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: The release tag matches the version
+        if: inputs.release != ''
+        run: |
+          V="$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)"
+          if [ "v$V" != "${{ inputs.release }}" ]; then
+            echo "::error::Tag ${{ inputs.release }} but pubspec.yaml has $V"
+            exit 1
+          fi
+      - run: flutter pub get
+      - run: (cd packages/intercom_core && dart pub get)
+      - run: (cd packages/intercom_audio && flutter pub get)
+      - run: flutter analyze
+      - run: flutter test
+      - run: (cd packages/intercom_core && dart test)
+
+  linux:
+    needs: test
+    # Ubuntu 22.04: the oldest glibc we support, so the AppImage and the .deb
+    # run on Debian 12, Ubuntu 22.04, Linux Mint 21 and newer.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter build linux --release --dart-define=GUNDIL_RELEASE_KEY=${{ vars.GUNDIL_RELEASE_KEY }} --dart-define=GUNDIL_GITHUB_REPO=${{ github.repository }}
+      - run: tar -C build/linux/x64/release -czf gundil-intercom-linux-x64.tar.gz bundle
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-tar
+          path: gundil-intercom-linux-x64.tar.gz
+      - run: tool/build_appimage.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-appimage
+          path: build/GundilIntercom-*-x86_64.AppImage
+      - run: tool/build_deb.sh
+      - name: The .deb installs and its program starts
+        run: |
+          sudo apt-get install -y ./build/gundil-intercom_*_amd64.deb
+          test -f /opt/gundil-intercom/.installed-by-deb
+          test -x /usr/bin/gundil_intercom
+          test -f /usr/share/applications/com.p2pintercom.p2p_intercom.desktop
+          sudo apt-get remove -y gundil-intercom
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-deb
+          path: build/gundil-intercom_*_amd64.deb
+
+  windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter build windows --release --dart-define=GUNDIL_RELEASE_KEY=${{ vars.GUNDIL_RELEASE_KEY }} --dart-define=GUNDIL_GITHUB_REPO=${{ github.repository }}
+      - name: Bundle Visual C++ runtime (app-local)
+        shell: pwsh
+        run: |
+          $dst = "build\windows\x64\runner\Release"
+          foreach ($dll in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
+            Copy-Item "$env:WINDIR\System32\$dll" $dst
+          }
+      - name: Build installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $ver = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9.]+)').Matches[0].Groups[1].Value
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DMyAppVersion=$ver" installer\windows\gundil_intercom.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-setup
+          path: build/installer/*.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-portable
+          path: build/windows/x64/runner/Release/
+
+  android:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      # One fixed signing key from repository secrets: Android refuses to
+      # install an update signed with a different key than the app on the
+      # device. A release must never go out with a throw-away key.
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          RELEASE: ${{ inputs.release }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            if [ -n "$RELEASE" ]; then
+              echo "::error::Secret ANDROID_KEYSTORE_BASE64 is missing. Releases need the fixed Android signing key (see docs/android-signing.md), or devices can't install the update."
+              exit 1
+            fi
+            echo "::warning::No Android signing key: APKs are signed with a throw-away debug key (fine for testing only)."
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          {
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks"
+            echo "ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "ANDROID_KEY_ALIAS=${KEY_ALIAS:-gundil}"
+            echo "ANDROID_KEY_PASSWORD=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+          } >> "$GITHUB_ENV"
+      # Per CPU (phones, tablets, car head units), and one universal APK.
+      - run: flutter build apk --release --split-per-abi --dart-define=GUNDIL_RELEASE_KEY=${{ vars.GUNDIL_RELEASE_KEY }} --dart-define=GUNDIL_GITHUB_REPO=${{ github.repository }}
+      - run: flutter build apk --release --dart-define=GUNDIL_RELEASE_KEY=${{ vars.GUNDIL_RELEASE_KEY }} --dart-define=GUNDIL_GITHUB_REPO=${{ github.repository }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: build/app/outputs/flutter-apk/*.apk
+
+  release:
+    if: github.event_name == 'workflow_dispatch' && inputs.release != ''
+    needs: [linux, windows, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Collect and name the release files
+        run: |
+          TAG="${{ inputs.release }}"
+          tool/collect_release.sh artifacts "${TAG#v}" dist
+      - name: Sign the checksums
+        env:
+          GUNDIL_RELEASE_SIGNING_KEY: ${{ secrets.GUNDIL_RELEASE_SIGNING_KEY }}
+          GUNDIL_RELEASE_KEY: ${{ vars.GUNDIL_RELEASE_KEY }}
+        run: tool/sign_release.sh dist
+      - name: Release notes
+        run: |
+          TAG="${{ inputs.release }}"
+          V="${TAG#v}"
+          # The section of update.md for this version.
+          awk -v v="$V" '
+            /^## / { p = (index($0, "## " v " ") == 1 || $0 == "## " v) ; next }
+            p' update.md > notes.md
+          [ -s notes.md ] || echo "Gundil Intercom $V" > notes.md
+          cat notes.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release }}
+          target_commitish: ${{ github.sha }}
+          name: Gundil Intercom ${{ inputs.release }}
+          body_path: notes.md
+          files: dist/*
+          fail_on_unmatched_files: true

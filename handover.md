@@ -1,23 +1,53 @@
 # Handover
 
 ## Current state
-- Version: 0.1.0
-- Branch: `main`
-- The repository has only the project rule files. It has no application code.
+- Version: 0.2.0 (`VERSION`, `pubspec.yaml` 0.2.0+39, `packages/intercom_core/pubspec.yaml`, `packages/intercom_core/lib/src/version.dart`).
+- Branch: `main`.
+- The app is a port of monarsh/Gundil-Intercom 1.13.0 (read-only reference).
+- Local checks passed: `flutter analyze`, `flutter test`, `dart test` in `packages/intercom_core`.
+- No GitHub release exists yet. Self-update finds nothing until the first release.
+
+## Scope
+- Included: peer intercom (LAN discovery, saved peers, groups, calls, video calls, encryption, password) and self-update from GitHub.
+- Excluded: RTSP camera, Tapo camera, update server, gateway, STUN and UDP hole punching (internet calls), home-key pairing, iOS, macOS, headless node.
+- Protocol message types of excluded features stay in `protocol.dart` for wire compatibility. The engine ignores them.
+
+## Platforms and release files
+- Release file name: `Gundil_New_Intercom-<version><suffix>`. See `tool/collect_release.sh`.
+- The app picks its file by suffix: `assetSuffix()` in `packages/intercom_core/lib/src/update/github_update.dart`.
+- Linux: AppImage (`tool/build_appimage.sh`), .deb (`tool/build_deb.sh`), tar.gz.
+- Android: APK per CPU and universal. minSdk 24 (Android 7, car head units).
+- Windows: Inno Setup installer and portable zip.
+
+## Self-update
+- Source: GitHub API `releases/latest` of `GUNDIL_GITHUB_REPO` (default `monarsh/Gundil-New-Intercom`).
+- Code: `github_update.dart` (client), `update_manager.dart` (schedule), `lib/src/app_updater.dart` (installers), `lib/ui/updates.dart` (UI).
+- Installers: Android package installer, Windows silent setup, AppImage file swap, .deb with `pkexec apt-get install`.
+- Manual only: Windows portable, tar.gz.
+- Check: SHA-256 from `SHA256SUMS.txt`. With `GUNDIL_RELEASE_KEY` built in, the `.sig` must be valid.
+
+## App identity
+- Same as the old app: Android id `com.p2pintercom.p2p_intercom`, Linux id, Windows AppId, name "Gundil Intercom".
+- The new app installs over the old app. Android needs the same signing key.
+- Raise the build number `+N` in `pubspec.yaml` in every release.
+
+## CI
+- `.github/workflows/build.yml`. GitHub-hosted runners (user choice).
+- Jobs: test, linux (ubuntu-22.04), windows, android, release.
+- Release: run the workflow by hand with input `release: vX.Y.Z`. The tag must match `pubspec.yaml`.
+- Release notes come from the version section in `update.md`.
+
+## Open tasks
+1. Add the repository secrets: Android key (same as the old repo), `GUNDIL_RELEASE_SIGNING_KEY`, and variable `GUNDIL_RELEASE_KEY`.
+2. Push to `main` and check the first CI run.
+3. Ask the user before the first release (`v0.2.0`).
+4. Test on real devices: phone, tablet, car head unit (Android 7), Windows, Linux Mint/Ubuntu (.deb), AppImage.
 
 ## Rules for the next session
 - Read `CLAUDE.md` first. It has the reply style and the workflow.
 - For every fix or change:
-  1. Increase `VERSION` with Semantic Versioning.
+  1. Increase `VERSION` with Semantic Versioning. Keep the version files the same.
   2. Add a release note in `update.md`.
   3. Update this file.
   4. Commit and push to `main`.
-
-## Files
-- `CLAUDE.md`: reply style and workflow rules.
-- `VERSION`: current version.
-- `update.md`: release notes for each version.
-- `handover.md`: this file.
-
-## Open tasks
-- None. Wait for the user's first feature request.
+- Flutter 3.47.9 is the pinned toolchain. In a new cloud session, install it to `/opt/sdk/flutter` with `git clone --depth 1 --branch 3.47.9 https://github.com/flutter/flutter.git`.

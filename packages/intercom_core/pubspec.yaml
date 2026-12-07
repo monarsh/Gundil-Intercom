@@ -1,0 +1,18 @@
+name: intercom_core
+description: >-
+  Platform-independent engine of Gundil New Intercom: LAN discovery, TCP
+  protocol, peer intercom logic, saved peers, FFI audio bindings and
+  self-update from GitHub releases.
+version: 0.2.0
+publish_to: none
+
+environment:
+  sdk: ^3.8.0
+
+dependencies:
+  ffi: ^2.1.3
+  pointycastle: ^4.0.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0
