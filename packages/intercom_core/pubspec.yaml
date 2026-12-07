@@ -3,7 +3,7 @@ description: >-
   Platform-independent engine of Gundil New Intercom: LAN discovery, TCP
   protocol, peer intercom logic, saved peers, FFI audio bindings and
   self-update from GitHub releases.
-version: 0.2.0
+version: 0.3.0
 publish_to: none
 
 environment:

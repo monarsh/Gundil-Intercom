@@ -1,8 +1,7 @@
 /// Self-update from GitHub: reads the newest release of the app's GitHub
 /// repository, picks the file for this device ([UpdateIdentity.package]),
 /// and downloads it. Every file is checked against the release's
-/// SHA256SUMS.txt; when the build has a release key, that list must also
-/// carry a good signature (release_signature.dart).
+/// SHA256SUMS.txt.
 library;
 
 import 'dart:async';
@@ -13,7 +12,6 @@ import 'dart:typed_data';
 import 'package:pointycastle/export.dart' show SHA256Digest;
 
 import '../debug_log.dart';
-import 'release_signature.dart';
 
 /// The GitHub repository the app updates from (`owner/name`). Set at build
 /// time with `--dart-define=GUNDIL_GITHUB_REPO=...`.
@@ -21,6 +19,18 @@ const String builtInGitHubRepo = String.fromEnvironment(
   'GUNDIL_GITHUB_REPO',
   defaultValue: 'monarsh/Gundil-New-Intercom',
 );
+
+/// The SHA-256 of [name] in a sha256sum list (`<hex>  <name>` lines), or null.
+String? sumsLookup(String sums, String name) {
+  for (final line in sums.split('\n')) {
+    final f = line.trim().split(RegExp(r'\s+'));
+    if (f.length == 2) {
+      final n = f[1].startsWith('*') ? f[1].substring(1) : f[1];
+      if (n == name) return f[0].toLowerCase();
+    }
+  }
+  return null;
+}
 
 class UpdateException implements Exception {
   UpdateException(this.message);
@@ -106,12 +116,11 @@ class GitHubUpdateClient {
   GitHubUpdateClient({
     required this.identity,
     this.repo = builtInGitHubRepo,
-    this.releaseKey = builtInReleaseKey,
     this.apiBase = 'https://api.github.com',
   });
 
   final UpdateIdentity identity;
-  final String repo, releaseKey, apiBase;
+  final String repo, apiBase;
 
   /// A download that receives nothing for this long fails.
   static Duration stallTimeout = const Duration(seconds: 30);
@@ -180,23 +189,8 @@ class GitHubUpdateClient {
       throw UpdateException('release $version has no SHA256SUMS.txt');
     }
     final sums = await _getText('${sumsAsset['browser_download_url']}');
-    final sigAsset = assets['SHA256SUMS.txt.sig'];
-    final sig = sigAsset == null
-        ? null
-        : await _getText('${sigAsset['browser_download_url']}');
     final sha = sumsLookup(sums, name);
     if (sha == null) throw UpdateException('$name is not in SHA256SUMS.txt');
-    final problem = releaseProblem(
-      key: releaseKey,
-      sums: sums,
-      sig: sig,
-      asset: name,
-      sha256: sha,
-    );
-    if (problem != null) {
-      _log('refused $version: $problem');
-      throw UpdateException('version $version refused: $problem');
-    }
     final a = assets[name]!;
     _log('release $version offers $name');
     return UpdateOffer(

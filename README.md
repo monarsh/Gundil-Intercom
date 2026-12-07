@@ -24,8 +24,7 @@ Car head units are often `armeabi-v7a`. If unsure, use the universal APK.
 - Two-way calls with one peer, everyone, or a group. Video calls with the device camera.
 - Encrypted links. Optional intercom password.
 - Self-update from the GitHub releases of this repository
-  (More → Updates). Files are checked with `SHA256SUMS.txt`
-  and, when the build has a release key, its signature.
+  (More → Updates). Files are checked with `SHA256SUMS.txt`.
 
 Not included: RTSP and Tapo cameras, the update server, the gateway,
 internet calls (STUN and UDP hole punching).
@@ -43,12 +42,10 @@ flutter build windows --release   # on Windows
 CI (`.github/workflows/build.yml`) builds every platform on GitHub-hosted runners.
 To publish a release, run the workflow by hand with `release: vX.Y.Z`.
 
-Repository secrets and variables:
+Repository secrets:
 
 | Name | Kind | Use |
 |---|---|---|
 | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | secrets | Android signing (`docs/android-signing.md`) |
-| `GUNDIL_RELEASE_SIGNING_KEY` | secret | Signs `SHA256SUMS.txt` (`tool/make_release_key.sh`) |
-| `GUNDIL_RELEASE_KEY` | variable | Public key built into the apps |
 
 Release notes: `update.md`. Handover: `handover.md`.

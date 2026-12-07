@@ -7,6 +7,11 @@ Versions follow Semantic Versioning: MAJOR.MINOR.PATCH.
 
 The CI release job copies the section of the released version into the GitHub release.
 
+## 0.3.0 — 2026-12-07
+- Remove the release signature (`GUNDIL_RELEASE_KEY`, `GUNDIL_RELEASE_SIGNING_KEY`, `SHA256SUMS.txt.sig`).
+- Self-update checks the SHA-256 of each file in `SHA256SUMS.txt` only.
+- Remove `tool/sign_release.sh` and `tool/make_release_key.sh`.
+
 ## 0.2.0 — 2026-12-07
 - Add the Flutter app, ported from Gundil-Intercom 1.13.0.
 - Keep the peer intercom: LAN discovery, saved peers by IP or host name, groups, calls, video calls, encryption, password.

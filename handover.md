@@ -1,10 +1,11 @@
 # Handover
 
 ## Current state
-- Version: 0.2.0 (`VERSION`, `pubspec.yaml` 0.2.0+39, `packages/intercom_core/pubspec.yaml`, `packages/intercom_core/lib/src/version.dart`).
+- Version: 0.3.0 (`VERSION`, `pubspec.yaml` 0.3.0+40, `packages/intercom_core/pubspec.yaml`, `packages/intercom_core/lib/src/version.dart`).
 - Branch: `main`.
 - The app is a port of monarsh/Gundil-Intercom 1.13.0 (read-only reference).
 - Local checks passed: `flutter analyze`, `flutter test`, `dart test` in `packages/intercom_core`.
+- CI run 47771267075 (0.2.0) passed on Linux, Windows and Android.
 - No GitHub release exists yet. Self-update finds nothing until the first release.
 
 ## Scope
@@ -24,7 +25,7 @@
 - Code: `github_update.dart` (client), `update_manager.dart` (schedule), `lib/src/app_updater.dart` (installers), `lib/ui/updates.dart` (UI).
 - Installers: Android package installer, Windows silent setup, AppImage file swap, .deb with `pkexec apt-get install`.
 - Manual only: Windows portable, tar.gz.
-- Check: SHA-256 from `SHA256SUMS.txt`. With `GUNDIL_RELEASE_KEY` built in, the `.sig` must be valid.
+- Check: SHA-256 from `SHA256SUMS.txt` only. The release signature was removed in 0.3.0 (user choice).
 
 ## App identity
 - Same as the old app: Android id `com.p2pintercom.p2p_intercom`, Linux id, Windows AppId, name "Gundil Intercom".
@@ -38,9 +39,12 @@
 - Release notes come from the version section in `update.md`.
 
 ## Open tasks
-1. Add the repository secrets: Android key (same as the old repo), `GUNDIL_RELEASE_SIGNING_KEY`, and variable `GUNDIL_RELEASE_KEY`.
-2. Push to `main` and check the first CI run.
-3. Ask the user before the first release (`v0.2.0`).
+1. Android signing key. The user lost the password of the old key, so the new app cannot install over the old app.
+   - A new key was made in the session scratchpad and sent to the user. The user must add the four `ANDROID_*` secrets.
+   - Option offered: commit a keystore in the repo, as Gundil-AutoGate does. Less safe. Waiting for the user's choice.
+   - On phones with the old app: More → Export peers, uninstall, install the new app, More → Import peers.
+2. The user can delete the unused `GUNDIL_RELEASE_SIGNING_KEY` secret and `GUNDIL_RELEASE_KEY` variable in GitHub.
+3. Ask the user before the first release (`v0.3.0`).
 4. Test on real devices: phone, tablet, car head unit (Android 7), Windows, Linux Mint/Ubuntu (.deb), AppImage.
 
 ## Rules for the next session

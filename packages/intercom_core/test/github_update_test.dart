@@ -84,7 +84,6 @@ void main() {
     GitHubUpdateClient client(String version) => GitHubUpdateClient(
       identity: UpdateIdentity(package: 'android-universal', version: version),
       repo: 'o/r',
-      releaseKey: '',
       apiBase: 'http://127.0.0.1:${server.port}',
     );
 
@@ -101,22 +100,6 @@ void main() {
 
     test('the same version gets nothing', () async {
       expect(await client('0.3.0').check(), isNull);
-    });
-
-    test('a release signed with another key is refused', () async {
-      final c = GitHubUpdateClient(
-        identity: const UpdateIdentity(
-          package: 'android-universal',
-          version: '0.2.0',
-        ),
-        repo: 'o/r',
-        // Some P-256 public key; the release has no signature at all.
-        releaseKey:
-            'BGsX0fLhLEJH+Lzm5WOkQPJ3A+jdZoW+4tZtvbhPJ1V7sxhHsy0X9b3JCn5DfQ'
-            'yEJ2jvBNyRK4wP0ZZvvcbRaJc=',
-        apiBase: 'http://127.0.0.1:${server.port}',
-      );
-      await expectLater(c.check(), throwsA(isA<UpdateException>()));
     });
   });
 }

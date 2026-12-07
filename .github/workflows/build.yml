@@ -54,7 +54,7 @@ jobs:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
-      - run: flutter build linux --release --dart-define=GUNDIL_RELEASE_KEY=${{ vars.GUNDIL_RELEASE_KEY }} --dart-define=GUNDIL_GITHUB_REPO=${{ github.repository }}
+      - run: flutter build linux --release --dart-define=GUNDIL_GITHUB_REPO=${{ github.repository }}
       - run: tar -C build/linux/x64/release -czf gundil-intercom-linux-x64.tar.gz bundle
       - uses: actions/upload-artifact@v4
         with:
@@ -88,7 +88,7 @@ jobs:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
-      - run: flutter build windows --release --dart-define=GUNDIL_RELEASE_KEY=${{ vars.GUNDIL_RELEASE_KEY }} --dart-define=GUNDIL_GITHUB_REPO=${{ github.repository }}
+      - run: flutter build windows --release --dart-define=GUNDIL_GITHUB_REPO=${{ github.repository }}
       - name: Bundle Visual C++ runtime (app-local)
         shell: pwsh
         run: |
@@ -154,8 +154,8 @@ jobs:
             echo "ANDROID_KEY_PASSWORD=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
           } >> "$GITHUB_ENV"
       # Per CPU (phones, tablets, car head units), and one universal APK.
-      - run: flutter build apk --release --split-per-abi --dart-define=GUNDIL_RELEASE_KEY=${{ vars.GUNDIL_RELEASE_KEY }} --dart-define=GUNDIL_GITHUB_REPO=${{ github.repository }}
-      - run: flutter build apk --release --dart-define=GUNDIL_RELEASE_KEY=${{ vars.GUNDIL_RELEASE_KEY }} --dart-define=GUNDIL_GITHUB_REPO=${{ github.repository }}
+      - run: flutter build apk --release --split-per-abi --dart-define=GUNDIL_GITHUB_REPO=${{ github.repository }}
+      - run: flutter build apk --release --dart-define=GUNDIL_GITHUB_REPO=${{ github.repository }}
       - uses: actions/upload-artifact@v4
         with:
           name: android
@@ -176,11 +176,6 @@ jobs:
         run: |
           TAG="${{ inputs.release }}"
           tool/collect_release.sh artifacts "${TAG#v}" dist
-      - name: Sign the checksums
-        env:
-          GUNDIL_RELEASE_SIGNING_KEY: ${{ secrets.GUNDIL_RELEASE_SIGNING_KEY }}
-          GUNDIL_RELEASE_KEY: ${{ vars.GUNDIL_RELEASE_KEY }}
-        run: tool/sign_release.sh dist
       - name: Release notes
         run: |
           TAG="${{ inputs.release }}"
