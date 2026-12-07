@@ -42,10 +42,6 @@ flutter build windows --release   # on Windows
 CI (`.github/workflows/build.yml`) builds every platform on GitHub-hosted runners.
 To publish a release, run the workflow by hand with `release: vX.Y.Z`.
 
-Repository secrets:
-
-| Name | Kind | Use |
-|---|---|---|
-| `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | secrets | Android signing (`docs/android-signing.md`) |
+Android signing: the key is committed (`docs/android-signing.md`). No secrets are needed.
 
 Release notes: `update.md`. Handover: `handover.md`.

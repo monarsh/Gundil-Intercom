@@ -1,7 +1,7 @@
 # Handover
 
 ## Current state
-- Version: 0.3.0 (`VERSION`, `pubspec.yaml` 0.3.0+40, `packages/intercom_core/pubspec.yaml`, `packages/intercom_core/lib/src/version.dart`).
+- Version: 0.4.0 (`VERSION`, `pubspec.yaml` 0.4.0+41, `packages/intercom_core/pubspec.yaml`, `packages/intercom_core/lib/src/version.dart`).
 - Branch: `main`.
 - The app is a port of monarsh/Gundil-Intercom 1.13.0 (read-only reference).
 - Local checks passed: `flutter analyze`, `flutter test`, `dart test` in `packages/intercom_core`.
@@ -29,7 +29,9 @@
 
 ## App identity
 - Same as the old app: Android id `com.p2pintercom.p2p_intercom`, Linux id, Windows AppId, name "Gundil Intercom".
-- The new app installs over the old app. Android needs the same signing key.
+- Android key: `android/app/gundil-intercom.keystore`, password `gundil-intercom`, alias `gundil`. Committed (user choice, as in Gundil-AutoGate). See `docs/android-signing.md`.
+- The old app's key password is lost. On Android the new app cannot install over the old app: export peers, uninstall, install, import.
+- Never change the keystore.
 - Raise the build number `+N` in `pubspec.yaml` in every release.
 
 ## CI
@@ -39,13 +41,10 @@
 - Release notes come from the version section in `update.md`.
 
 ## Open tasks
-1. Android signing key. The user lost the password of the old key, so the new app cannot install over the old app.
-   - A new key was made in the session scratchpad and sent to the user. The user must add the four `ANDROID_*` secrets.
-   - Option offered: commit a keystore in the repo, as Gundil-AutoGate does. Less safe. Waiting for the user's choice.
-   - On phones with the old app: More → Export peers, uninstall, install the new app, More → Import peers.
-2. The user can delete the unused `GUNDIL_RELEASE_SIGNING_KEY` secret and `GUNDIL_RELEASE_KEY` variable in GitHub.
-3. Ask the user before the first release (`v0.3.0`).
-4. Test on real devices: phone, tablet, car head unit (Android 7), Windows, Linux Mint/Ubuntu (.deb), AppImage.
+1. Ask the user before the first release (`v0.4.0`).
+2. Test on real devices: phone, tablet, car head unit (Android 7), Windows, Linux Mint/Ubuntu (.deb), AppImage.
+
+No GitHub secrets or variables are needed. The user deleted `GUNDIL_RELEASE_KEY`.
 
 ## Rules for the next session
 - Read `CLAUDE.md` first. It has the reply style and the workflow.

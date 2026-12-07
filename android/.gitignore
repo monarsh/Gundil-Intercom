@@ -13,3 +13,4 @@ key.properties
 **/*.keystore
 **/*.jks
 .kotlin/
+!app/gundil-intercom.keystore

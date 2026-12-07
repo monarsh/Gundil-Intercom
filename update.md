@@ -7,6 +7,11 @@ Versions follow Semantic Versioning: MAJOR.MINOR.PATCH.
 
 The CI release job copies the section of the released version into the GitHub release.
 
+## 0.4.0 — 2026-12-07
+- Sign Android builds with a new key committed in the repository (`android/app/gundil-intercom.keystore`).
+- Remove the Android signing secrets from the workflow.
+- The app no longer installs over the old Gundil Intercom app. Export the peers, uninstall the old app, install this app, import the peers.
+
 ## 0.3.0 — 2026-12-07
 - Remove the release signature (`GUNDIL_RELEASE_KEY`, `GUNDIL_RELEASE_SIGNING_KEY`, `SHA256SUMS.txt.sig`).
 - Self-update checks the SHA-256 of each file in `SHA256SUMS.txt` only.

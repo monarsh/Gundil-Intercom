@@ -127,32 +127,7 @@ jobs:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
-      # One fixed signing key from repository secrets: Android refuses to
-      # install an update signed with a different key than the app on the
-      # device. A release must never go out with a throw-away key.
-      - name: Signing key
-        env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          RELEASE: ${{ inputs.release }}
-        run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            if [ -n "$RELEASE" ]; then
-              echo "::error::Secret ANDROID_KEYSTORE_BASE64 is missing. Releases need the fixed Android signing key (see docs/android-signing.md), or devices can't install the update."
-              exit 1
-            fi
-            echo "::warning::No Android signing key: APKs are signed with a throw-away debug key (fine for testing only)."
-            exit 0
-          fi
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-          {
-            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks"
-            echo "ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
-            echo "ANDROID_KEY_ALIAS=${KEY_ALIAS:-gundil}"
-            echo "ANDROID_KEY_PASSWORD=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
-          } >> "$GITHUB_ENV"
+      # The signing key is committed: android/app/gundil-intercom.keystore.
       # Per CPU (phones, tablets, car head units), and one universal APK.
       - run: flutter build apk --release --split-per-abi --dart-define=GUNDIL_GITHUB_REPO=${{ github.repository }}
       - run: flutter build apk --release --dart-define=GUNDIL_GITHUB_REPO=${{ github.repository }}

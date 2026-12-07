@@ -59,3 +59,4 @@ key.properties
 /gateway/dist/
 /gateway/build/
 /gateway/dist-server/
+!android/app/gundil-intercom.keystore
