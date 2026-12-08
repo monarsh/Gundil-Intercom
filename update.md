@@ -7,6 +7,10 @@ Versions follow Semantic Versioning: MAJOR.MINOR.PATCH.
 
 The CI release job copies the section of the released version into the GitHub release.
 
+## 0.4.1 — 2026-12-08
+- Fix the release job: make `tool/collect_release.sh` executable.
+- First GitHub release.
+
 ## 0.4.0 — 2026-12-07
 - Sign Android builds with a new key committed in the repository (`android/app/gundil-intercom.keystore`).
 - Remove the Android signing secrets from the workflow.

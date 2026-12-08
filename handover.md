@@ -1,12 +1,12 @@
 # Handover
 
 ## Current state
-- Version: 0.4.0 (`VERSION`, `pubspec.yaml` 0.4.0+41, `packages/intercom_core/pubspec.yaml`, `packages/intercom_core/lib/src/version.dart`).
+- Version: 0.4.1 (`VERSION`, `pubspec.yaml` 0.4.1+42, `packages/intercom_core/pubspec.yaml`, `packages/intercom_core/lib/src/version.dart`).
 - Branch: `main`.
 - The app is a port of monarsh/Gundil-Intercom 1.13.0 (read-only reference).
 - Local checks passed: `flutter analyze`, `flutter test`, `dart test` in `packages/intercom_core`.
 - CI run 47771267075 (0.2.0) passed on Linux, Windows and Android.
-- No GitHub release exists yet. Self-update finds nothing until the first release.
+- First release: `v0.4.1` (the user approved). The `v0.4.0` run failed in the release job (`collect_release.sh` was not executable), so no `v0.4.0` release exists.
 
 ## Scope
 - Included: peer intercom (LAN discovery, saved peers, groups, calls, video calls, encryption, password) and self-update from GitHub.
@@ -41,7 +41,7 @@
 - Release notes come from the version section in `update.md`.
 
 ## Open tasks
-1. Ask the user before the first release (`v0.4.0`).
+1. Check the `v0.4.1` release files. Ask the user before each later release.
 2. Test on real devices: phone, tablet, car head unit (Android 7), Windows, Linux Mint/Ubuntu (.deb), AppImage.
 
 No GitHub secrets or variables are needed. The user deleted `GUNDIL_RELEASE_KEY`.
