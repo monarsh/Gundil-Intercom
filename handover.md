@@ -1,7 +1,7 @@
 # Handover
 
 ## Current state
-- Version: 0.4.1 (`VERSION`, `pubspec.yaml` 0.4.1+42, `packages/intercom_core/pubspec.yaml`, `packages/intercom_core/lib/src/version.dart`).
+- Version: 0.4.2 (`VERSION`, `pubspec.yaml` 0.4.2+43, `packages/intercom_core/pubspec.yaml`, `packages/intercom_core/lib/src/version.dart`).
 - Branch: `main`.
 - The app is a port of monarsh/Gundil-Intercom 1.13.0 (read-only reference).
 - Local checks passed: `flutter analyze`, `flutter test`, `dart test` in `packages/intercom_core`.
@@ -14,7 +14,8 @@
 - Protocol message types of excluded features stay in `protocol.dart` for wire compatibility. The engine ignores them.
 
 ## Platforms and release files
-- Release file name: `Gundil_New_Intercom-<version><suffix>`. See `tool/collect_release.sh`.
+- Release file names: APKs `Gundil_Intercom-<version><suffix>`, other files `Gundil_New_Intercom-<version><suffix>` (user choice). See `tool/collect_release.sh`.
+- The APKs of v0.4.1 were renamed on GitHub, and its `SHA256SUMS.txt` was updated to the new names.
 - The app picks its file by suffix: `assetSuffix()` in `packages/intercom_core/lib/src/update/github_update.dart`.
 - Linux: AppImage (`tool/build_appimage.sh`), .deb (`tool/build_deb.sh`), tar.gz.
 - Android: APK per CPU and universal. minSdk 24 (Android 7, car head units).
@@ -38,6 +39,7 @@
 - `.github/workflows/build.yml`. GitHub-hosted runners (user choice).
 - Jobs: test, linux (ubuntu-22.04), windows, android, release.
 - Release: run the workflow by hand with input `release: vX.Y.Z`. The tag must match `pubspec.yaml`.
+- `.github/workflows/rename-apks.yml`: renames old `Gundil_New_Intercom-*.apk` files in a published release and fixes its `SHA256SUMS.txt`. Used once for v0.4.1.
 - Release notes come from the version section in `update.md`.
 
 ## Open tasks

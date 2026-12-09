@@ -36,7 +36,7 @@ void main() {
     late Directory dir;
     final apk = utf8.encode('new apk bytes');
     late String sums;
-    const name = 'Gundil_New_Intercom-0.3.0-android-universal.apk';
+    const name = 'Gundil_Intercom-0.3.0-android-universal.apk';
 
     setUp(() async {
       dir = await Directory.systemTemp.createTemp('gh-update');

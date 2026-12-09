@@ -52,7 +52,8 @@ class UpdateIdentity {
 }
 
 /// The end of the release file name of each package. Release files are
-/// named `Gundil_New_Intercom-<version><suffix>` (tool/collect_release.sh).
+/// named `Gundil_Intercom-<version><suffix>` (APKs) or
+/// `Gundil_New_Intercom-<version><suffix>` (tool/collect_release.sh).
 String? assetSuffix(String package) => switch (package) {
   'android-arm64-v8a' => '-android-arm64-v8a.apk',
   'android-armeabi-v7a' => '-android-armeabi-v7a.apk',
