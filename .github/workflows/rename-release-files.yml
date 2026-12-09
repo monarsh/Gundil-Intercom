@@ -1,7 +1,7 @@
-name: rename-apks
+name: rename-release-files
 
-# Renames the APKs of a published release from Gundil_New_Intercom-*.apk to
-# Gundil_Intercom-*.apk and writes the new names into its SHA256SUMS.txt.
+# Renames the files of a published release from Gundil_New_Intercom-* to
+# Gundil_Intercom-* and writes the new names into its SHA256SUMS.txt.
 # The files themselves do not change. Run it by hand with the release tag.
 on:
   workflow_dispatch:
@@ -20,11 +20,11 @@ jobs:
       GH_REPO: ${{ github.repository }}
       TAG: ${{ inputs.tag }}
     steps:
-      - name: Rename the APKs
+      - name: Rename the files
         run: |
           REL=$(gh api "repos/$GH_REPO/releases/tags/$TAG" --jq .id)
           gh api "repos/$GH_REPO/releases/$REL/assets" --paginate \
-            --jq '.[] | select(.name | test("^Gundil_New_Intercom-.*\\.apk$")) | "\(.id) \(.name)"' |
+            --jq '.[] | select(.name | startswith("Gundil_New_Intercom-")) | "\(.id) \(.name)"' |
           while read -r id name; do
             new="Gundil_Intercom-${name#Gundil_New_Intercom-}"
             gh api -X PATCH "repos/$GH_REPO/releases/assets/$id" -f name="$new" --jq .name
@@ -32,6 +32,6 @@ jobs:
       - name: Write the new names into SHA256SUMS.txt
         run: |
           gh release download "$TAG" -p SHA256SUMS.txt -O old.txt
-          sed 's/  Gundil_New_Intercom-\(.*\.apk\)$/  Gundil_Intercom-\1/' old.txt > SHA256SUMS.txt
+          sed 's/  Gundil_New_Intercom-/  Gundil_Intercom-/' old.txt > SHA256SUMS.txt
           diff old.txt SHA256SUMS.txt || true
           gh release upload "$TAG" SHA256SUMS.txt --clobber

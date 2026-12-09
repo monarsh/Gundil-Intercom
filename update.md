@@ -7,6 +7,10 @@ Versions follow Semantic Versioning: MAJOR.MINOR.PATCH.
 
 The CI release job copies the section of the released version into the GitHub release.
 
+## 0.4.3 — 2026-12-09
+- Name all release files `Gundil_Intercom-<version><suffix>`: Linux and Windows files too.
+- The Linux and Windows files of release v0.4.1 were renamed the same way.
+
 ## 0.4.2 — 2026-12-09
 - Name the Android APKs `Gundil_Intercom-<version>-android-<cpu>.apk`. The other release files keep `Gundil_New_Intercom-`.
 - The APKs of release v0.4.1 were renamed the same way.
