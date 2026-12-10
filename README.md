@@ -1,8 +1,11 @@
-# Gundil Intercom (new)
+# Gundil Intercom
 
 Peer-to-peer two-way audio (and video) intercom for the local network or a VPN.
-Flutter app, based on [Gundil-Intercom](https://github.com/monarsh/Gundil-Intercom),
+Flutter app, based on the old Gundil Intercom app 1.13.0,
 with only the peer intercom and self-update from GitHub.
+
+Repository: https://github.com/monarsh/Gundil-Intercom
+(renamed from Gundil-New-Intercom).
 
 ## Platforms
 

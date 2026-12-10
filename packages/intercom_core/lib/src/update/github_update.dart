@@ -17,7 +17,7 @@ import '../debug_log.dart';
 /// time with `--dart-define=GUNDIL_GITHUB_REPO=...`.
 const String builtInGitHubRepo = String.fromEnvironment(
   'GUNDIL_GITHUB_REPO',
-  defaultValue: 'monarsh/Gundil-New-Intercom',
+  defaultValue: 'monarsh/Gundil-Intercom',
 );
 
 /// The SHA-256 of [name] in a sha256sum list (`<hex>  <name>` lines), or null.

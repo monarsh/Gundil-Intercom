@@ -23,7 +23,7 @@ uninstall the app once.
 
 ## Devices that have the old Gundil Intercom app
 
-The old app (monarsh/Gundil-Intercom) uses another key, and its password is
+The old app (1.13.0, from the old repository) uses another key, and its password is
 lost. This app cannot install over it. On each device:
 
 1. In the old app, open More → Export peers. Save the file.

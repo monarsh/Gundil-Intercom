@@ -51,7 +51,7 @@ Installed-Size: $SIZE_KB
 Depends: libgtk-3-0t64 | libgtk-3-0, libglib2.0-0t64 | libglib2.0-0
 Recommends: libasound2t64 | libasound2, libpulse0
 Maintainer: Gundil Intercom <noreply@users.noreply.github.com>
-Homepage: https://github.com/monarsh/Gundil-New-Intercom
+Homepage: https://github.com/monarsh/Gundil-Intercom
 Description: Peer-to-peer LAN intercom
  Two-way audio (and video) intercom between phones, tablets, car head
  units and computers on the same network or VPN. Updates itself from

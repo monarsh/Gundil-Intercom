@@ -1,9 +1,11 @@
 # Handover
 
 ## Current state
-- Version: 0.4.3 (`VERSION`, `pubspec.yaml` 0.4.3+44, `packages/intercom_core/pubspec.yaml`, `packages/intercom_core/lib/src/version.dart`).
+- Version: 0.4.4 (`VERSION`, `pubspec.yaml` 0.4.4+45, `packages/intercom_core/pubspec.yaml`, `packages/intercom_core/lib/src/version.dart`).
 - Branch: `main`.
-- The app is a port of monarsh/Gundil-Intercom 1.13.0 (read-only reference).
+- Repository: `monarsh/Gundil-Intercom` (renamed from `monarsh/Gundil-New-Intercom` on 2026-12-10). GitHub redirects the old name.
+- Never create a new repository named `Gundil-New-Intercom`: apps 0.4.3 and older update from that name through the redirect.
+- The app is a port of the old Gundil Intercom app 1.13.0. Its old repository had the name `monarsh/Gundil-Intercom` before; a read-only copy may be at `/home/user/monarsh/gundil-intercom`.
 - Local checks passed: `flutter analyze`, `flutter test`, `dart test` in `packages/intercom_core`.
 - CI run 47771267075 (0.2.0) passed on Linux, Windows and Android.
 - First release: `v0.4.1` (the user approved). The `v0.4.0` run failed in the release job (`collect_release.sh` was not executable), so no `v0.4.0` release exists.
@@ -22,7 +24,7 @@
 - Windows: Inno Setup installer and portable zip.
 
 ## Self-update
-- Source: GitHub API `releases/latest` of `GUNDIL_GITHUB_REPO` (default `monarsh/Gundil-New-Intercom`).
+- Source: GitHub API `releases/latest` of `GUNDIL_GITHUB_REPO` (default `monarsh/Gundil-Intercom`; CI builds pass `github.repository`).
 - Code: `github_update.dart` (client), `update_manager.dart` (schedule), `lib/src/app_updater.dart` (installers), `lib/ui/updates.dart` (UI).
 - Installers: Android package installer, Windows silent setup, AppImage file swap, .deb with `pkexec apt-get install`.
 - Manual only: Windows portable, tar.gz.

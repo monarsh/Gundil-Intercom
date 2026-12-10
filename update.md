@@ -7,6 +7,10 @@ Versions follow Semantic Versioning: MAJOR.MINOR.PATCH.
 
 The CI release job copies the section of the released version into the GitHub release.
 
+## 0.4.4 — 2026-12-10
+- The repository is renamed to `monarsh/Gundil-Intercom`. Self-update uses the new name.
+- Apps 0.4.3 and older still find updates: GitHub redirects the old name.
+
 ## 0.4.3 — 2026-12-09
 - Name all release files `Gundil_Intercom-<version><suffix>`: Linux and Windows files too.
 - The Linux and Windows files of release v0.4.1 were renamed the same way.
