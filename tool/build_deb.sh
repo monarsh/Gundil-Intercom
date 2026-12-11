@@ -21,7 +21,10 @@ if [ ! -x "$BUNDLE/gundil_intercom" ]; then
   echo "Build the app first: flutter build linux --release" >&2
   exit 1
 fi
-VERSION="$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' "$ROOT/pubspec.yaml")"
+VERSION="$(sed -n 's/^version: *\([^+ ]*\).*/\1/p' "$ROOT/pubspec.yaml")"
+# Debian sorts "~" before everything: 0.5.0~beta.1 < 0.5.0 (a pre-release is
+# older than its release).
+VERSION="${VERSION/-/\~}"
 PKG=gundil-intercom
 DESKTOP=com.p2pintercom.p2p_intercom.desktop
 

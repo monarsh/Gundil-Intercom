@@ -1,7 +1,7 @@
 # Handover
 
 ## Current state
-- Version: 0.4.4 (`VERSION`, `pubspec.yaml` 0.4.4+45, `packages/intercom_core/pubspec.yaml`, `packages/intercom_core/lib/src/version.dart`).
+- Version: 0.5.0-beta.1 (`VERSION`, `pubspec.yaml` 0.5.0-beta.1+46, `pubspec.lock`, `packages/intercom_core/pubspec.yaml`, `packages/intercom_core/lib/src/version.dart`).
 - Branch: `main`.
 - Repository: `monarsh/Gundil-Intercom` (renamed from `monarsh/Gundil-New-Intercom` on 2026-12-10). GitHub redirects the old name.
 - Never create a new repository named `Gundil-New-Intercom`: apps 0.4.3 and older update from that name through the redirect.
@@ -23,6 +23,14 @@
 - Android: APK per CPU and universal. minSdk 24 (Android 7, car head units).
 - Windows: Inno Setup installer and portable zip.
 
+## Release channels
+- Every fix or change is a pre-release `X.Y.Z-beta.N` with tag `vX.Y.Z-beta.N` (user rule).
+- Production `X.Y.Z` only when the user asks. Its `releases.md` section concludes all its pre-releases.
+- Production copies update from `releases/latest` (production only).
+- Pre-release copies read `releases?per_page=30` and take the newest version, pre-release or production.
+- `compareVersions` in `github_update.dart` follows Semantic Versioning precedence.
+- .deb version of a pre-release: `X.Y.Z~beta.N`. Windows file version: `X.Y.Z` (`MyAppNumVersion`).
+
 ## Self-update
 - Source: GitHub API `releases/latest` of `GUNDIL_GITHUB_REPO` (default `monarsh/Gundil-Intercom`; CI builds pass `github.repository`).
 - Code: `github_update.dart` (client), `update_manager.dart` (schedule), `lib/src/app_updater.dart` (installers), `lib/ui/updates.dart` (UI).
@@ -38,23 +46,21 @@
 - Raise the build number `+N` in `pubspec.yaml` in every release.
 
 ## CI
-- `.github/workflows/build.yml`. GitHub-hosted runners (user choice).
+- `.github/workflows/build.yml`. GitHub-hosted runners: the repository is public (rule: public → GitHub-hosted, private → self-hosted).
 - Jobs: test, linux (ubuntu-22.04), windows, android, release.
-- Release: run the workflow by hand with input `release: vX.Y.Z`. The tag must match `pubspec.yaml`.
+- Publish: run the workflow by hand with input `release: vX.Y.Z-beta.N` (pre-release) or `release: vX.Y.Z` (production). The tag must match `pubspec.yaml`.
+- A tag with `-` becomes a GitHub pre-release (not "latest"). A tag without `-` becomes the latest release.
 - `.github/workflows/rename-release-files.yml`: renames old `Gundil_New_Intercom-*` files in a published release and fixes its `SHA256SUMS.txt`. Used for v0.4.1.
-- Release notes come from the version section in `update.md`.
+- Release notes come from the version section in `releases.md` (renamed from `update.md` in 0.5.0-beta.1).
 
 ## Open tasks
-1. Check the `v0.4.1` release files. Ask the user before each later release.
-2. Test on real devices: phone, tablet, car head unit (Android 7), Windows, Linux Mint/Ubuntu (.deb), AppImage.
+1. Published releases: `v0.4.1`, `v0.4.3` (production, before the pre-release rule). Next: `v0.5.0-beta.1`.
+2. Production `v0.5.0`: wait until the user asks.
+3. Test on real devices: phone, tablet, car head unit (Android 7), Windows, Linux Mint/Ubuntu (.deb), AppImage.
 
 No GitHub secrets or variables are needed. The user deleted `GUNDIL_RELEASE_KEY`.
 
 ## Rules for the next session
 - Read `CLAUDE.md` first. It has the reply style and the workflow.
-- For every fix or change:
-  1. Increase `VERSION` with Semantic Versioning. Keep the version files the same.
-  2. Add a release note in `update.md`.
-  3. Update this file.
-  4. Commit and push to `main`.
+- For every fix or change, follow `CLAUDE.md`: pre-release version, `releases.md`, this file, commit and push to `main`, publish the pre-release with its tag.
 - Flutter 3.47.9 is the pinned toolchain. In a new cloud session, install it to `/opt/sdk/flutter` with `git clone --depth 1 --branch 3.47.9 https://github.com/flutter/flutter.git`.

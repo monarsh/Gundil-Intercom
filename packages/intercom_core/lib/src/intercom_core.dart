@@ -255,7 +255,6 @@ class IntercomCore {
   ServerSocket? _server;
   Discovery? _discovery;
 
-
   NetworkKind _netKind = NetworkKind.unknown;
 
   /// What the device is on (phones), which sets the idle battery saving.
@@ -1140,7 +1139,6 @@ class IntercomCore {
     changed();
   }
 
-
   // ---------------------------------------------------------------- backup
 
   /// The peers list as a backup file (JSON), to keep or to load on another
@@ -1220,11 +1218,7 @@ class IntercomCore {
     final g = Group(
       id: _newKey(),
       name: n,
-      members: {
-        selfId: _name,
-        for (final id in memberIds)
-          id: displayName(id),
-      },
+      members: {selfId: _name, for (final id in memberIds) id: displayName(id)},
       updated: DateTime.now().millisecondsSinceEpoch,
       owner: selfId,
     );

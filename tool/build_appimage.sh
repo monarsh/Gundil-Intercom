@@ -26,7 +26,7 @@ if [ ! -x "$BUNDLE/gundil_intercom" ]; then
   echo "Build the app first: flutter build linux --release" >&2
   exit 1
 fi
-VERSION="$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' "$ROOT/pubspec.yaml")"
+VERSION="$(sed -n 's/^version: *\([^+ ]*\).*/\1/p' "$ROOT/pubspec.yaml")"
 
 APPDIR="$ROOT/build/appimage/GundilIntercom.AppDir"
 rm -rf "$APPDIR"

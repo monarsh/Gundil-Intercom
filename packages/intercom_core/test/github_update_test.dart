@@ -12,6 +12,14 @@ void main() {
     expect(compareVersions('0.2.0+40', '0.2.0'), 0);
     expect(compareVersions('1.0.0-test.1', '1.0.0'), lessThan(0));
     expect(compareVersions('2.0.0', '10.0.0'), lessThan(0));
+    expect(compareVersions('1.0.0-beta.2', '1.0.0-beta.1'), greaterThan(0));
+    expect(compareVersions('1.0.0-beta.10', '1.0.0-beta.9'), greaterThan(0));
+    expect(compareVersions('1.0.0-beta', '1.0.0-beta.1'), lessThan(0));
+    expect(compareVersions('1.0.0-alpha.1', '1.0.0-beta.1'), lessThan(0));
+    expect(compareVersions('v1.0.0-beta.1+5', '1.0.0-beta.1'), 0);
+    expect(compareVersions('1.0.1-beta.1', '1.0.0'), greaterThan(0));
+    expect(isPreRelease('1.0.0-beta.1+3'), isTrue);
+    expect(isPreRelease('1.0.0+3'), isFalse);
   });
 
   test('every package has a release file name', () {
@@ -65,6 +73,37 @@ void main() {
               ],
             }),
           );
+        } else if (p == '/repos/o/r/releases') {
+          Map<String, Object> rel(String v, {bool draft = false}) => {
+            'tag_name': 'v$v',
+            'draft': draft,
+            'prerelease': v.contains('-'),
+            'assets': [
+              {
+                'name': 'Gundil_Intercom-$v-android-universal.apk',
+                'size': apk.length,
+                'browser_download_url': '$base/apk',
+              },
+              {
+                'name': 'SHA256SUMS.txt',
+                'size': 1,
+                'browser_download_url': '$base/presums/$v',
+              },
+            ],
+          };
+          req.response.write(
+            jsonEncode([
+              rel('0.5.0-beta.1', draft: true),
+              rel('0.4.0-beta.2'),
+              rel('0.3.0'),
+              rel('0.4.0-beta.1'),
+            ]),
+          );
+        } else if (p.startsWith('/presums/')) {
+          final v = p.substring('/presums/'.length);
+          req.response.write(
+            '${await sha256OfFile(file)}  Gundil_Intercom-$v-android-universal.apk\n',
+          );
         } else if (p == '/apk') {
           req.response.add(apk);
         } else if (p == '/sums') {
@@ -96,6 +135,16 @@ void main() {
         '0.2.0',
       ).download(offer, Directory('${dir.path}/dl'));
       expect(await f.readAsBytes(), apk);
+    });
+
+    test('a pre-release copy gets the newest pre-release', () async {
+      final offer = await client('0.4.0-beta.1').check();
+      expect(offer!.version, '0.4.0-beta.2');
+      expect(offer.file, 'Gundil_Intercom-0.4.0-beta.2-android-universal.apk');
+    });
+
+    test('a production copy gets no pre-release', () async {
+      expect(await client('0.3.0').check(), isNull);
     });
 
     test('the same version gets nothing', () async {

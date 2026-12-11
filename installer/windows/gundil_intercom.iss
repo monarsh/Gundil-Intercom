@@ -9,6 +9,10 @@
 #ifndef MyAppVersion
   #define MyAppVersion "1.0.0"
 #endif
+; Numbers only (Windows file version): 1.0.0 for 1.0.0-beta.1.
+#ifndef MyAppNumVersion
+  #define MyAppNumVersion MyAppVersion
+#endif
 #ifndef SourceDir
   #define SourceDir "..\..\build\windows\x64\runner\Release"
 #endif
@@ -27,7 +31,7 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher=Gundil Intercom
-VersionInfoVersion={#MyAppVersion}
+VersionInfoVersion={#MyAppNumVersion}
 DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes

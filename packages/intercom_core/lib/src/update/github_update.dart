@@ -82,21 +82,18 @@ class UpdateOffer {
   final int size;
 }
 
-/// Compares two versions (`1.2.3`, `v1.2.3`, `1.2.3+4`): negative when [a]
-/// is older than [b]. A pre-release (`1.2.3-test.1`) is older than the
-/// release.
+/// Compares two versions (`1.2.3`, `v1.2.3`, `1.2.3+4`, `1.2.3-beta.2`) by
+/// Semantic Versioning precedence: negative when [a] is older than [b]. A
+/// pre-release (`1.2.3-beta.1`) is older than its release (`1.2.3`).
 int compareVersions(String a, String b) {
-  (List<int>, bool) parse(String v) {
+  (List<int>, List<String>?) parse(String v) {
     var s = v.trim();
     if (s.startsWith('v')) s = s.substring(1);
     s = s.split('+').first;
-    final pre = s.contains('-');
-    final nums = s
-        .split('-')
-        .first
-        .split('.')
-        .map((p) => int.tryParse(p) ?? 0)
-        .toList();
+    final dash = s.indexOf('-');
+    final core = dash < 0 ? s : s.substring(0, dash);
+    final pre = dash < 0 ? null : s.substring(dash + 1).split('.');
+    final nums = core.split('.').map((p) => int.tryParse(p) ?? 0).toList();
     while (nums.length < 3) {
       nums.add(0);
     }
@@ -108,9 +105,26 @@ int compareVersions(String a, String b) {
   for (var i = 0; i < 3; i++) {
     if (x[i] != y[i]) return x[i] - y[i];
   }
-  if (xp == yp) return 0;
-  return xp ? -1 : 1;
+  if (xp == null || yp == null) {
+    if (xp == null && yp == null) return 0;
+    return xp == null ? 1 : -1;
+  }
+  for (var i = 0; i < xp.length && i < yp.length; i++) {
+    final m = int.tryParse(xp[i]), n = int.tryParse(yp[i]);
+    final c = (m != null && n != null)
+        ? m.compareTo(n)
+        : (m != null)
+        ? -1
+        : (n != null)
+        ? 1
+        : xp[i].compareTo(yp[i]);
+    if (c != 0) return c;
+  }
+  return xp.length - yp.length;
 }
+
+/// True for a pre-release version such as `1.2.3-beta.1`.
+bool isPreRelease(String v) => v.split('+').first.contains('-');
 
 class GitHubUpdateClient {
   GitHubUpdateClient({
@@ -156,6 +170,34 @@ class GitHubUpdateClient {
     }
   }
 
+  /// The newest release. A production copy only sees production releases
+  /// (`releases/latest`). A pre-release copy also sees pre-releases, so
+  /// testers move from one pre-release to the next and then to production.
+  Future<Map<Object?, Object?>> _newestRelease() async {
+    if (!isPreRelease(identity.version)) {
+      final Object? j = jsonDecode(
+        await _getText('$apiBase/repos/$repo/releases/latest', json: true),
+      );
+      if (j is! Map) throw UpdateException('GitHub sent an unknown answer');
+      return j;
+    }
+    final Object? list = jsonDecode(
+      await _getText('$apiBase/repos/$repo/releases?per_page=30', json: true),
+    );
+    if (list is! List) throw UpdateException('GitHub sent an unknown answer');
+    Map<Object?, Object?>? best;
+    for (final r in list) {
+      if (r is! Map || r['draft'] == true) continue;
+      final tag = '${r['tag_name'] ?? ''}';
+      if (tag.isEmpty) continue;
+      if (best == null || compareVersions(tag, '${best['tag_name']}') > 0) {
+        best = r;
+      }
+    }
+    if (best == null) throw UpdateException('no release on GitHub yet');
+    return best;
+  }
+
   /// The newest release's offer for this device, or null when this copy is
   /// up to date. Throws [UpdateException].
   Future<UpdateOffer?> check() async {
@@ -163,12 +205,7 @@ class GitHubUpdateClient {
     if (suffix == null) {
       throw UpdateException('no release file for ${identity.package}');
     }
-    final body = await _getText(
-      '$apiBase/repos/$repo/releases/latest',
-      json: true,
-    );
-    final Object? j = jsonDecode(body);
-    if (j is! Map) throw UpdateException('GitHub sent an unknown answer');
+    final j = await _newestRelease();
     final tag = '${j['tag_name'] ?? ''}';
     final version = tag.startsWith('v') ? tag.substring(1) : tag;
     if (version.isEmpty) throw UpdateException('the release has no version');

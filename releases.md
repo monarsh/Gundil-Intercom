@@ -5,11 +5,20 @@ Versions follow Semantic Versioning: MAJOR.MINOR.PATCH.
 - MINOR: new feature, no break.
 - PATCH: fix, no new feature.
 
+Every fix or change is first published as a pre-release: `X.Y.Z-beta.N`, with
+the tag `vX.Y.Z-beta.N`. When the user asks, the production release `X.Y.Z`
+is published. Its section concludes all changes of its pre-releases.
+
 The CI release job copies the section of the released version into the GitHub release.
 
-## 0.4.4 — 2026-12-10
-- The repository is renamed to `monarsh/Gundil-Intercom`. Self-update uses the new name.
-- Apps 0.4.3 and older still find updates: GitHub redirects the old name.
+## 0.5.0-beta.1 — 2026-12-11
+- Publish every fix or change as a pre-release (`X.Y.Z-beta.N`, tag `vX.Y.Z-beta.N`). Production releases come only when the user asks.
+- Self-update: a production copy gets production releases only. A pre-release copy also gets newer pre-releases.
+- Compare pre-release versions by Semantic Versioning (`beta.2` is newer than `beta.1`, both are older than the release).
+- Linux .deb: a pre-release has the package version `X.Y.Z~beta.N`, so apt sorts it before `X.Y.Z`.
+- Windows setup: the file version uses only the numbers `X.Y.Z`.
+- Release notes move from `update.md` to `releases.md`.
+- The repository is renamed to `monarsh/Gundil-Intercom`. Self-update uses the new name. Apps 0.4.3 and older still find updates: GitHub redirects the old name.
 
 ## 0.4.3 — 2026-12-09
 - Name all release files `Gundil_Intercom-<version><suffix>`: Linux and Windows files too.
