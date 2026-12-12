@@ -195,6 +195,25 @@ class PlatformBridge {
     }
   }
 
+  /// Android: a call is ringing or on (keep the CPU awake), or idle (the
+  /// phone may sleep; a packet from a peer wakes it).
+  static Future<void> setBusy(bool busy) async {
+    if (!_android) return;
+    try {
+      await _channel.invokeMethod<void>('setBusy', {'busy': busy});
+    } on PlatformException {
+      // Ignore.
+    } on MissingPluginException {
+      // Running in a test harness.
+    }
+  }
+
+  /// Android: keep the CPU awake all the time in the background (the old
+  /// behaviour; most reliable on phones that cut network while asleep).
+  static Future<bool> getKeepAwake() => _get('getKeepAwake');
+  static Future<bool> setKeepAwake(bool enabled) =>
+      _get('setKeepAwake', {'enabled': enabled});
+
   /// Whether the background service starts after the phone boots.
   static Future<bool> getStartOnBoot() => _get('getStartOnBoot');
   static Future<bool> setStartOnBoot(bool enabled) =>
@@ -261,4 +280,7 @@ class FlutterPlatformHooks extends PlatformHooks {
 
   @override
   Future<PowerSource> powerSource() => PlatformBridge.powerSource();
+
+  @override
+  Future<void> setBusy(bool busy) => PlatformBridge.setBusy(busy);
 }

@@ -38,6 +38,16 @@ class MainActivity : FlutterActivity() {
         if (app.backgroundEnabled) app.startBackgroundService(withMic = true)
     }
 
+    override fun onStart() {
+        super.onStart()
+        app.setVisible(true)
+    }
+
+    override fun onStop() {
+        app.setVisible(false)
+        super.onStop()
+    }
+
     fun setKeepScreenOn(on: Boolean) {
         if (on) {
             window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

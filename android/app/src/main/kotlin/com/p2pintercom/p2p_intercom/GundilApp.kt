@@ -40,6 +40,7 @@ class GundilApp : Application() {
         private const val PREFS = "gundil_native"
         const val PREF_BACKGROUND = "background"
         const val PREF_BOOT = "start_on_boot"
+        const val PREF_KEEP_AWAKE = "keep_awake"
 
         fun prefs(context: Context): SharedPreferences =
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -52,6 +53,29 @@ class GundilApp : Application() {
 
     val backgroundEnabled: Boolean
         get() = prefs(this).getBoolean(PREF_BACKGROUND, false)
+
+    /** The user chose to keep the CPU awake all the time in the background. */
+    val keepAwake: Boolean
+        get() = prefs(this).getBoolean(PREF_KEEP_AWAKE, false)
+
+    /** A call is ringing or on (from the engine). */
+    @Volatile var busy = false
+        private set
+
+    /** The app's screen is on the display. */
+    @Volatile var visible = false
+        private set
+
+    private fun setBusy(on: Boolean) {
+        busy = on
+        IntercomService.instance?.updateWakeLock()
+        applyMulticastLock()
+    }
+
+    fun setVisible(on: Boolean) {
+        visible = on
+        applyMulticastLock()
+    }
 
     /** Returns the running engine, starting the Dart app if needed. */
     fun ensureEngine(): FlutterEngine {
@@ -140,6 +164,18 @@ class GundilApp : Application() {
                         prefs(this).edit().putBoolean(PREF_BACKGROUND, on).apply()
                         if (on) startBackgroundService(withMic = activity != null)
                         else stopBackgroundService()
+                        result.success(on)
+                    }
+                    "setBusy" -> {
+                        setBusy(call.argument<Boolean>("busy") ?: false)
+                        result.success(null)
+                    }
+                    "getKeepAwake" -> result.success(keepAwake)
+                    "setKeepAwake" -> {
+                        val on = call.argument<Boolean>("enabled") ?: false
+                        prefs(this).edit().putBoolean(PREF_KEEP_AWAKE, on).apply()
+                        IntercomService.instance?.updateWakeLock()
+                        applyMulticastLock()
                         result.success(on)
                     }
                     "getStartOnBoot" -> result.success(prefs(this).getBoolean(PREF_BOOT, false))
@@ -275,7 +311,30 @@ class GundilApp : Application() {
 
     // ------------------------------------------------------------ discovery
 
+    /** The engine wants LAN discovery packets. */
+    private var multicastWanted = false
+
     private fun acquireMulticastLock() {
+        multicastWanted = true
+        applyMulticastLock()
+    }
+
+    private fun releaseMulticastLock() {
+        multicastWanted = false
+        applyMulticastLock()
+    }
+
+    /**
+     * Receiving broadcasts keeps Wi-Fi waking the phone for every packet on
+     * the network. Hold the lock only while the app is on screen, a call
+     * is on, or "Keep phone awake" is on. Hidden and idle, the app still announces itself, so peers find
+     * it and connect, and saved peers stay linked.
+     */
+    private fun applyMulticastLock() {
+        if (multicastWanted && (visible || busy || keepAwake)) holdMulticastLock() else dropMulticastLock()
+    }
+
+    private fun holdMulticastLock() {
         if (multicastLock?.isHeld == true) return
         val wifi = applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
             ?: return
@@ -285,7 +344,7 @@ class GundilApp : Application() {
         }
     }
 
-    private fun releaseMulticastLock() {
+    private fun dropMulticastLock() {
         multicastLock?.let { if (it.isHeld) it.release() }
         multicastLock = null
     }

@@ -154,17 +154,35 @@ class IntercomService : Service() {
     }
 
     private fun acquireLocks() {
-        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "gundil:intercom").apply {
-            setReferenceCounted(false)
-            acquire()
-        }
+        updateWakeLock()
         if (callActive) acquireWifiLock()
+    }
+
+    /**
+     * Holds the CPU awake only while a call rings or is on, or when the user
+     * chose "Keep phone awake". Idle, the phone sleeps: a packet from a peer
+     * (a keep-alive or a call) wakes it, and the engine then asks for the
+     * lock again if a call starts.
+     */
+    fun updateWakeLock() {
+        val app = application as GundilApp
+        if (app.busy || app.keepAwake || callActive) {
+            if (wakeLock?.isHeld == true) return
+            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+            wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "gundil:intercom").apply {
+                setReferenceCounted(false)
+                acquire()
+            }
+        } else {
+            wakeLock?.let { if (it.isHeld) it.release() }
+            wakeLock = null
+        }
     }
 
     /** Wi-Fi at full speed while a call is on; power saving otherwise. */
     fun setCallActive(active: Boolean) {
         if (active) acquireWifiLock() else releaseWifiLock()
+        updateWakeLock()
     }
 
     @Suppress("DEPRECATION")

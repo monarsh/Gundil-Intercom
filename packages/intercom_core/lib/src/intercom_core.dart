@@ -86,6 +86,10 @@ class PlatformHooks {
   Future<void> acquireMulticastLock() async {}
   Future<void> releaseMulticastLock() async {}
 
+  /// A call is ringing or on ([busy] true): keep the device awake. Idle
+  /// (false): the device may sleep; a packet from a peer wakes it.
+  Future<void> setBusy(bool busy) async {}
+
   /// Switches the device to two-way call audio (Android: voice
   /// communication mode with echo cancellation; the output — speaker,
   /// earpiece, Bluetooth, wired headset — is chosen by the platform and the
@@ -175,9 +179,24 @@ class IntercomCore {
 
   /// Called whenever observable state changes.
   void changed() {
+    _updateBusy();
     for (final l in List.of(_listeners)) {
       l();
     }
+  }
+
+  bool _busy = false;
+
+  /// A call is ringing or on, or the audio devices are open.
+  bool get busy => _busy;
+
+  void _updateBusy() {
+    final now = _conversation != null || _ringTimer != null || _audioRunning;
+    if (now == _busy) return;
+    _busy = now;
+    hooks.setBusy(now);
+    // Back to the quick pace at once when a call starts.
+    _kickTimers();
   }
 
   /// Called at the end of [shutdown].
@@ -371,6 +390,7 @@ class IntercomCore {
 
   void _paceChanged() {
     log('Battery: $batterySavingSummary');
+    _kickTimers();
     _applyAnnounce();
     for (final c in _links.values.toSet()) {
       if (!c.isClosed && c.verified) c.send(_hello());
@@ -385,11 +405,25 @@ class IntercomCore {
         : const Duration(seconds: 2);
   }
 
-  Timer? _housekeeping;
-  Timer? _reconnect;
-  Timer? _netWatch;
+  _PacedTimer? _housekeeping;
+  _PacedTimer? _reconnect;
+  _PacedTimer? _netWatch;
   Timer? _powerWatch;
-  DateTime? _lastNetCheck;
+
+  /// Idle and saving battery: the periodic work runs less often, so the
+  /// device can sleep longer between wake-ups.
+  bool get _slowTimers => _idle && !_busy && savingBattery;
+
+  /// The housekeeping tick (call checks, keep-alives, UI refresh).
+  Duration get _housekeepingEvery =>
+      _slowTimers ? const Duration(seconds: 5) : const Duration(seconds: 1);
+
+  void _kickTimers() {
+    _housekeeping?.kick();
+    _reconnect?.kick();
+    _netWatch?.kick();
+  }
+
   String? _netFingerprint;
   Set<String> _localAddresses = {};
   bool _netChecking = false;
@@ -674,14 +708,20 @@ class IntercomCore {
       }
     }
 
-    _housekeeping = Timer.periodic(const Duration(seconds: 1), (_) {
+    _housekeeping = _PacedTimer(() => _housekeepingEvery, () {
       _applyAnnounce();
       _checkConversation();
       _keepLinksAlive();
       changed();
     });
-    _reconnect = Timer.periodic(reconnectInterval, (_) => _retrySavedDue());
-    _netWatch = Timer.periodic(networkCheckInterval, (_) => _netTick());
+    _reconnect = _PacedTimer(
+      () => _slowTimers ? reconnectInterval * 2 : reconnectInterval,
+      _retrySavedDue,
+    );
+    _netWatch = _PacedTimer(
+      () => _slowTimers ? idleNetworkCheck(_paceKind) : networkCheckInterval,
+      _checkNetwork,
+    );
     _powerWatch = Timer.periodic(powerCheckInterval, (_) => _checkPower());
     await _checkNetwork();
     await _checkPower();
@@ -740,20 +780,6 @@ class IntercomCore {
   /// Notices network switches (Wi-Fi ⇄ mobile data, another Wi-Fi, a VPN
   /// such as WireGuard, OpenVPN or Tailscale going up or down) by watching
   /// the device's IPv4 addresses.
-  /// The network check timer: every tick in a call or without saving, less
-  /// often while idle and saving battery.
-  void _netTick() {
-    final every = _idle ? idleNetworkCheck(_paceKind) : networkCheckInterval;
-    final last = _lastNetCheck;
-    // A little early, so the interval lands on a tick of the timer.
-    if (last != null &&
-        DateTime.now().difference(last) <
-            every - const Duration(milliseconds: 500)) {
-      return;
-    }
-    _checkNetwork();
-  }
-
   bool _powerChecking = false;
 
   /// Reads the power saver and battery or mains again.
@@ -783,7 +809,6 @@ class IntercomCore {
   Future<void> _checkNetwork() async {
     if (_netChecking || _shutDown) return;
     _netChecking = true;
-    _lastNetCheck = DateTime.now();
     try {
       final ifaces = await usableInterfaces();
       final addresses = {
@@ -2907,4 +2932,39 @@ class _Refused implements Exception {
 
   @override
   String toString() => '$error';
+}
+
+/// A repeating timer whose period is read again before every tick, so it
+/// can slow down while idle. [kick] applies a new period at once.
+class _PacedTimer {
+  _PacedTimer(this._every, this._tick) {
+    _schedule();
+  }
+
+  final Duration Function() _every;
+  final void Function() _tick;
+  Timer? _timer;
+  Duration? _period;
+  bool _cancelled = false;
+
+  void _schedule() {
+    if (_cancelled) return;
+    _period = _every();
+    _timer = Timer(_period!, () {
+      _tick();
+      _schedule();
+    });
+  }
+
+  /// Reschedules when the period changed (e.g. a call started).
+  void kick() {
+    if (_cancelled || _every() == _period) return;
+    _timer?.cancel();
+    _schedule();
+  }
+
+  void cancel() {
+    _cancelled = true;
+    _timer?.cancel();
+  }
 }

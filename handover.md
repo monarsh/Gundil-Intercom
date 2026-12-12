@@ -1,7 +1,7 @@
 # Handover
 
 ## Current state
-- Version: 0.5.0-beta.3 (`VERSION`, `pubspec.yaml` 0.5.0-beta.3+48, `pubspec.lock`, `packages/intercom_core/pubspec.yaml`, `packages/intercom_core/lib/src/version.dart`).
+- Version: 0.5.0-beta.4 (`VERSION`, `pubspec.yaml` 0.5.0-beta.4+49, `pubspec.lock`, `packages/intercom_core/pubspec.yaml`, `packages/intercom_core/lib/src/version.dart`).
 - Branch: `main`.
 - Repository: `monarsh/Gundil-Intercom` (renamed from `monarsh/Gundil-New-Intercom` on 2026-12-10). GitHub redirects the old name.
 - Never create a new repository named `Gundil-New-Intercom`: apps 0.4.3 and older update from that name through the redirect.
@@ -29,7 +29,13 @@
 - Mains: no saving. Laptop on battery (unknown network): Wi-Fi pace. Power saver: mobile pace, but LAN announcements stay at least at the Wi-Fi pace.
 - Power state is read at start, every 30 s, and when Android reports a change (`powerOrNetworkChanged`).
 - Android: `GundilApp.kt` (`lowPowerMode`, `powerSource`, receiver for Battery Saver and charger). Desktop: `power_state.dart` (Linux sysfs, Windows GetSystemPowerStatus).
-- The Android background service still holds a partial wake lock while it runs (needed for incoming calls). Not changed.
+
+## Power management (0.5.0-beta.4)
+- Engine `busy` = conversation, ringing or audio open. `PlatformHooks.setBusy` reports changes.
+- Android partial wake lock (`IntercomService.updateWakeLock`): held only while busy, a call is active, or the setting "Keep phone awake" (`PREF_KEEP_AWAKE`, default off) is on.
+- Android multicast lock (`GundilApp.applyMulticastLock`): held only while the app is visible (`MainActivity.onStart/onStop`), busy, or "Keep phone awake" is on.
+- Engine timers are `_PacedTimer`: idle and saving battery, housekeeping 5 s, retries 10 s, network checks 6–10 s. `_kickTimers` restores the quick pace when a call starts.
+- Not tested on a real phone yet. Risk: some phones may miss calls while asleep. Fix for the user: turn on "Keep phone awake".
 
 ## Release channels
 - Every fix or change is a pre-release `X.Y.Z-beta.N` with tag `vX.Y.Z-beta.N` (user rule).
@@ -62,10 +68,10 @@
 - Release notes come from the version section in `releases.md` (renamed from `update.md` in 0.5.0-beta.1).
 
 ## Open tasks
-1. Published: production `v0.4.1`, `v0.4.3`; pre-releases `v0.5.0-beta.1`, `v0.5.0-beta.2`, `v0.5.0-beta.3`.
+1. Published: production `v0.4.1`, `v0.4.3`; pre-releases `v0.5.0-beta.1` to `v0.5.0-beta.4`.
    - Export file name (More → Export peers): `gundil-intercom-settings-YYYYMMDD.json` (`lib/ui/backup_dialog.dart`, user choice in 0.5.0-beta.3).
 2. Production `v0.5.0`: wait until the user asks.
-3. Test battery saving on a real Android phone (Battery Saver on/off, charger in/out) and a laptop.
+3. Test on a real Android phone: incoming calls with the screen off (idle sleep, 0.5.0-beta.4), and battery saving (Battery Saver on/off, charger in/out) and a laptop.
 4. Test on real devices: phone, tablet, car head unit (Android 7), Windows, Linux Mint/Ubuntu (.deb), AppImage.
 
 No GitHub secrets or variables are needed. The user deleted `GUNDIL_RELEASE_KEY`.

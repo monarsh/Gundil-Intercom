@@ -18,6 +18,13 @@ class _Hooks extends PlatformHooks {
   Future<PowerSource> powerSource() async => power;
 }
 
+class _BusyHooks extends PlatformHooks {
+  _BusyHooks(this.calls);
+  final List<bool> calls;
+  @override
+  Future<void> setBusy(bool busy) async => calls.add(busy);
+}
+
 IntercomCore _node(
   String id,
   NetworkKind kind, {
@@ -186,6 +193,32 @@ void main() {
     addTearDown(n.shutdown);
     expect(n.powerSource, PowerSource.mains);
     expect(n.savingBattery, isFalse);
+  });
+
+  test('busy keeps the device awake only during a call', () async {
+    final busyCalls = <bool>[];
+    IntercomCore node(String id) => IntercomCore(
+      selfId: id,
+      name: id,
+      audio: FakeAudioEngine(),
+      preferredPort: 0,
+      enableDiscovery: false,
+      echoSuppression: false,
+      hooks: _BusyHooks(id == 'alice' ? busyCalls : <bool>[]),
+    );
+    final alice = node('alice'), bob = node('bob');
+    await Future.wait([alice.start(), bob.start()]);
+    addTearDown(() => Future.wait([alice.shutdown(), bob.shutdown()]));
+    expect(alice.busy, isFalse);
+    await alice.addSavedPeer(host: '127.0.0.1', port: bob.listenPort!);
+    alice.selectTarget(const PeerTarget('bob'));
+    await alice.connect();
+    await _eventually(() => alice.conversation?.isConnected ?? false);
+    await _eventually(() => alice.busy);
+    expect(busyCalls, contains(true));
+    alice.hangUp();
+    await _eventually(() => !alice.busy);
+    expect(busyCalls.last, isFalse);
   });
 
   test('idle network checks are less often while saving', () {

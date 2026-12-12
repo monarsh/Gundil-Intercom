@@ -186,6 +186,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     var background = backgroundWas;
     final bootWas = await PlatformBridge.getStartOnBoot();
     var boot = bootWas;
+    final awakeWas = await PlatformBridge.getKeepAwake();
+    var awake = awakeWas;
     if (!mounted) return;
     final saved = await showDialog<bool>(
       context: context,
@@ -340,6 +342,19 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                         ? (v) => setLocal(() => boot = v)
                         : null,
                   ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Keep phone awake'),
+                    subtitle: const Text(
+                      'Off: the phone sleeps between calls and uses less '
+                      'battery. Turn on if calls are missed with the screen '
+                      'off.',
+                    ),
+                    value: awake,
+                    onChanged: background
+                        ? (v) => setLocal(() => awake = v)
+                        : null,
+                  ),
                 ],
               ],
             ),
@@ -370,6 +385,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         await _setBackground(background);
       }
       if (boot != bootWas) await PlatformBridge.setStartOnBoot(boot);
+      if (awake != awakeWas) await PlatformBridge.setKeepAwake(awake);
       if (autostart != autostartWas) {
         final now = await Autostart.setEnabled(autostart);
         if (now != autostart && mounted) {

@@ -11,6 +11,13 @@ is published. Its section concludes all changes of its pre-releases.
 
 The CI release job copies the section of the released version into the GitHub release.
 
+## 0.5.0-beta.4 — 2026-12-12
+- Android: the phone now sleeps between calls. The app keeps the CPU awake only while a call rings or is on. A packet from a peer wakes the phone.
+- Android: new setting "Keep phone awake" (needs "Run in background", default off). Turn it on if calls are missed with the screen off.
+- Android: LAN discovery packets are received only while the app is on screen or in a call. Hidden and idle, the app still announces itself, so peers find it.
+- Idle and saving battery, the periodic work runs less often: housekeeping every 5 s (was 1 s), offline peer retries every 10 s (was 5 s), network checks every 6–10 s (was 2 s).
+- A call returns to the quick pace at once.
+
 ## 0.5.0-beta.3 — 2026-12-12
 - More → Export peers: the file name is now `gundil-intercom-settings-YYYYMMDD.json`.
 
