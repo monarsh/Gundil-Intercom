@@ -14,10 +14,11 @@ class BackupDialogs {
   static Future<Uri?> Function(String name, Uint8List bytes)? debugSave;
   static Future<String?> Function()? debugOpen;
 
-  static String _fileName(String what) {
+  /// The export file name: `gundil-intercom-settings-YYYYMMDD.json`.
+  static String _fileName() {
     final d = DateTime.now();
     String two(int n) => n.toString().padLeft(2, '0');
-    return 'gundil-intercom-$what-${d.year}-${two(d.month)}-${two(d.day)}.json';
+    return 'gundil-intercom-settings-${d.year}${two(d.month)}${two(d.day)}.json';
   }
 
   static void _say(BuildContext context, String text) =>
@@ -46,10 +47,10 @@ class BackupDialogs {
             final bytes = Uint8List.fromList(utf8.encode(text()));
             try {
               final uri =
-                  await (debugSave?.call(_fileName(what), bytes) ??
+                  await (debugSave?.call(_fileName(), bytes) ??
                       FilePicker.saveFile(
                         dialogTitle: 'Save the $what list',
-                        fileName: _fileName(what),
+                        fileName: _fileName(),
                         bytes: bytes,
                         mimeType: 'application/json',
                       ));

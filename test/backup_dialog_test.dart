@@ -61,7 +61,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Peers list exported'), findsOneWidget);
     final peerName = saved.keys.single;
-    expect(peerName, matches(RegExp(r'^gundil-intercom-peers-.*\.json$')));
+    expect(
+      peerName,
+      matches(RegExp(r'^gundil-intercom-settings-\d{8}\.json$')),
+    );
     final peerFile = saved[peerName]!;
     expect(peerFile, contains('Garage'));
 

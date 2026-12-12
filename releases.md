@@ -11,6 +11,9 @@ is published. Its section concludes all changes of its pre-releases.
 
 The CI release job copies the section of the released version into the GitHub release.
 
+## 0.5.0-beta.3 — 2026-12-12
+- More → Export peers: the file name is now `gundil-intercom-settings-YYYYMMDD.json`.
+
 ## 0.5.0-beta.2 — 2026-12-12
 - Android: follow Battery Saver. While it is on, idle links use the slow mobile-data pace, also on Wi-Fi.
 - Android: react at once when Battery Saver changes or the charger is plugged in or out.

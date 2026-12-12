@@ -1,7 +1,7 @@
 name: p2p_intercom
 description: "Gundil New Intercom: peer-to-peer LAN intercom for Linux, Windows and Android, with self-update from GitHub."
 publish_to: 'none'
-version: 0.5.0-beta.2+47
+version: 0.5.0-beta.3+48
 
 environment:
   sdk: ^3.8.0

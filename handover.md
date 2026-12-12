@@ -1,7 +1,7 @@
 # Handover
 
 ## Current state
-- Version: 0.5.0-beta.2 (`VERSION`, `pubspec.yaml` 0.5.0-beta.2+47, `pubspec.lock`, `packages/intercom_core/pubspec.yaml`, `packages/intercom_core/lib/src/version.dart`).
+- Version: 0.5.0-beta.3 (`VERSION`, `pubspec.yaml` 0.5.0-beta.3+48, `pubspec.lock`, `packages/intercom_core/pubspec.yaml`, `packages/intercom_core/lib/src/version.dart`).
 - Branch: `main`.
 - Repository: `monarsh/Gundil-Intercom` (renamed from `monarsh/Gundil-New-Intercom` on 2026-12-10). GitHub redirects the old name.
 - Never create a new repository named `Gundil-New-Intercom`: apps 0.4.3 and older update from that name through the redirect.
@@ -62,7 +62,8 @@
 - Release notes come from the version section in `releases.md` (renamed from `update.md` in 0.5.0-beta.1).
 
 ## Open tasks
-1. Published: production `v0.4.1`, `v0.4.3`; pre-releases `v0.5.0-beta.1`, `v0.5.0-beta.2`.
+1. Published: production `v0.4.1`, `v0.4.3`; pre-releases `v0.5.0-beta.1`, `v0.5.0-beta.2`, `v0.5.0-beta.3`.
+   - Export file name (More → Export peers): `gundil-intercom-settings-YYYYMMDD.json` (`lib/ui/backup_dialog.dart`, user choice in 0.5.0-beta.3).
 2. Production `v0.5.0`: wait until the user asks.
 3. Test battery saving on a real Android phone (Battery Saver on/off, charger in/out) and a laptop.
 4. Test on real devices: phone, tablet, car head unit (Android 7), Windows, Linux Mint/Ubuntu (.deb), AppImage.
