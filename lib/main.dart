@@ -44,11 +44,12 @@ Future<void> main() async {
     usableInterfaceNames = PlatformBridge.usableInterfaces;
   }
   await service.start();
-  // iPhone: Wi-Fi / mobile data and Low Power Mode set the idle battery
-  // saving; iOS tells us when either changes.
+  // Phones: Wi-Fi / mobile data, the power saver and the charger set the
+  // idle battery saving; Android and iOS tell us when one changes. Desktop
+  // computers are read every 30 s by the engine.
   PlatformBridge.onPowerOrNetworkChanged(() async {
     service.setNetworkKind(await PlatformBridge.networkKind());
-    service.setLowPower(await PlatformBridge.lowPowerMode());
+    await service.powerChanged();
   });
   // iPhone: the audio engine set up its audio session just now; background
   // mode puts back "mix with other apps" on top of it.

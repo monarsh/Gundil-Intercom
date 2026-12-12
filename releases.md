@@ -11,6 +11,16 @@ is published. Its section concludes all changes of its pre-releases.
 
 The CI release job copies the section of the released version into the GitHub release.
 
+## 0.5.0-beta.2 — 2026-12-12
+- Android: follow Battery Saver. While it is on, idle links use the slow mobile-data pace, also on Wi-Fi.
+- Android: react at once when Battery Saver changes or the charger is plugged in or out.
+- On mains power (charging, a car head unit, a desktop PC) the app saves nothing: quickest discovery and reconnects.
+- Laptops (Linux, Windows): on battery, save as on Wi-Fi (keep-alive every 15 s while idle).
+- Windows battery saver and the Linux "Power saver" mode use the slow pace.
+- Read the power state every 30 s, not only after a network change.
+- While idle and saving, check the network every 6 s (Wi-Fi) or 10 s (mobile data), not every 2 s.
+- More → This device shows the battery saving.
+
 ## 0.5.0-beta.1 — 2026-12-11
 - Publish every fix or change as a pre-release (`X.Y.Z-beta.N`, tag `vX.Y.Z-beta.N`). Production releases come only when the user asks.
 - Self-update: a production copy gets production releases only. A pre-release copy also gets newer pre-releases.

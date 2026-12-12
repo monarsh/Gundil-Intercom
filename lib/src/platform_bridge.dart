@@ -76,9 +76,11 @@ class PlatformBridge {
   }
 
   /// Called by iOS when it switches between Wi-Fi and mobile data, or Low
-  /// Power Mode is turned on or off (AppDelegate.swift).
+  /// Power Mode is turned on or off (AppDelegate.swift), and by Android when
+  /// Battery Saver is turned on or off or the charger is plugged in or out
+  /// (GundilApp.kt).
   static void onPowerOrNetworkChanged(void Function() handler) {
-    if (!Platform.isIOS) return;
+    if (!_android && !Platform.isIOS) return;
     _listen('powerOrNetworkChanged', (_) => handler());
   }
 
@@ -132,15 +134,35 @@ class PlatformBridge {
     }
   }
 
-  /// iPhone: whether Low Power Mode is on (Settings > Battery).
+  /// Whether the power saver is on: Android Battery Saver, iPhone Low
+  /// Power Mode, the Windows battery saver or the Linux "Power saver" mode.
   static Future<bool> lowPowerMode() async {
-    if (!Platform.isIOS) return false;
+    if (Platform.isLinux || Platform.isWindows) return desktopPower().lowPower;
+    if (!_android && !Platform.isIOS) return false;
     try {
       return await _channel.invokeMethod<bool>('lowPowerMode') ?? false;
     } on PlatformException {
       return false;
     } on MissingPluginException {
       return false;
+    }
+  }
+
+  /// Battery or mains (charging; a car head unit with the engine on; a
+  /// desktop PC).
+  static Future<PowerSource> powerSource() async {
+    if (Platform.isLinux || Platform.isWindows) return desktopPower().source;
+    if (!_android) return PowerSource.unknown;
+    try {
+      return switch (await _channel.invokeMethod<String>('powerSource')) {
+        'battery' => PowerSource.battery,
+        'mains' => PowerSource.mains,
+        _ => PowerSource.unknown,
+      };
+    } on PlatformException {
+      return PowerSource.unknown;
+    } on MissingPluginException {
+      return PowerSource.unknown;
     }
   }
 
@@ -236,4 +258,7 @@ class FlutterPlatformHooks extends PlatformHooks {
 
   @override
   Future<bool> lowPowerMode() => PlatformBridge.lowPowerMode();
+
+  @override
+  Future<PowerSource> powerSource() => PlatformBridge.powerSource();
 }

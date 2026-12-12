@@ -1,3 +1,3 @@
 /// The app version, shown in the app and logged by the node. Keep it equal
 /// to `version:` in pubspec.yaml (test/version_test.dart checks this).
-const String appVersion = '0.5.0-beta.1';
+const String appVersion = '0.5.0-beta.2';

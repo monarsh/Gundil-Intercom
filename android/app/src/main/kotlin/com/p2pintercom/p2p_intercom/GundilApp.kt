@@ -2,14 +2,17 @@ package com.p2pintercom.p2p_intercom
 
 import android.Manifest
 import android.app.Application
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
 import android.net.wifi.WifiManager
+import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
@@ -96,6 +99,7 @@ class GundilApp : Application() {
     private fun setUpChannel(engine: FlutterEngine) {
         val ch = MethodChannel(engine.dartExecutor.binaryMessenger, CHANNEL)
         channel = ch
+        watchPower()
         ch.setMethodCallHandler { call, result ->
                 when (call.method) {
                     "requestMicrophone" ->
@@ -125,6 +129,8 @@ class GundilApp : Application() {
                         result.success(null)
                     }
                     "networkKind" -> result.success(networkKind())
+                    "lowPowerMode" -> result.success(lowPowerMode())
+                    "powerSource" -> result.success(powerSource())
                     "usableInterfaces" -> result.success(usableInterfaces())
                     "acquireMulticastLock" -> { acquireMulticastLock(); result.success(null) }
                     "releaseMulticastLock" -> { releaseMulticastLock(); result.success(null) }
@@ -308,6 +314,52 @@ class GundilApp : Application() {
     }
 
     // -------------------------------------------------------------- battery
+
+    private var powerWatching = false
+
+    /**
+     * Tells the app when Battery Saver is turned on or off, or the charger is
+     * plugged in or out: the engine then changes its idle battery saving.
+     */
+    private fun watchPower() {
+        if (powerWatching) return
+        powerWatching = true
+        val filter = IntentFilter().apply {
+            addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
+            addAction(Intent.ACTION_POWER_CONNECTED)
+            addAction(Intent.ACTION_POWER_DISCONNECTED)
+        }
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                channel?.invokeMethod("powerOrNetworkChanged", null)
+            }
+        }
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            registerReceiver(receiver, filter)
+        }
+    }
+
+    /** Battery Saver is on. */
+    private fun lowPowerMode(): Boolean {
+        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+        return pm.isPowerSaveMode
+    }
+
+    /** "mains" while plugged in (charger, car), "battery" otherwise. */
+    private fun powerSource(): String {
+        val status = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            ?: return "unknown"
+        // No battery at all (some car head units and TV boxes): mains.
+        if (!status.getBooleanExtra(BatteryManager.EXTRA_PRESENT, true)) return "mains"
+        val plugged = status.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1)
+        return when {
+            plugged > 0 -> "mains"
+            plugged == 0 -> "battery"
+            else -> "unknown"
+        }
+    }
 
     private fun isIgnoringBatteryOptimizations(): Boolean {
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager

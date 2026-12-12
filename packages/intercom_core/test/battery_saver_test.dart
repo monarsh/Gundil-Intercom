@@ -6,26 +6,33 @@ import 'package:intercom_core/intercom_core.dart';
 import 'package:test/test.dart';
 
 class _Hooks extends PlatformHooks {
-  _Hooks(this.kind, {this.low = false});
+  _Hooks(this.kind, {this.low = false, this.power = PowerSource.unknown});
   final NetworkKind kind;
   final bool low;
+  final PowerSource power;
   @override
   Future<NetworkKind> networkKind() async => kind;
   @override
   Future<bool> lowPowerMode() async => low;
+  @override
+  Future<PowerSource> powerSource() async => power;
 }
 
-IntercomCore _node(String id, NetworkKind kind, {bool low = false}) =>
-    IntercomCore(
-      selfId: id,
-      name: id,
-      audio: FakeAudioEngine(),
-      preferredPort: 0,
-      enableDiscovery: false,
-      rogerBeep: false,
-      echoSuppression: false,
-      hooks: _Hooks(kind, low: low),
-    );
+IntercomCore _node(
+  String id,
+  NetworkKind kind, {
+  bool low = false,
+  PowerSource power = PowerSource.unknown,
+}) => IntercomCore(
+  selfId: id,
+  name: id,
+  audio: FakeAudioEngine(),
+  preferredPort: 0,
+  enableDiscovery: false,
+  rogerBeep: false,
+  echoSuppression: false,
+  hooks: _Hooks(kind, low: low, power: power),
+);
 
 /// Forwards a TCP connection and counts what goes through.
 class _Counter {
@@ -134,18 +141,102 @@ void main() {
     expect(phone.lowPower, isTrue);
     String last() => DebugLog.instance.entries
         .map((e) => e.toString())
-        .lastWhere((l) => l.contains('battery'), orElse: () => '');
-    expect(last(), contains('low power mode'));
+        .lastWhere((l) => l.contains('Battery:'), orElse: () => '');
+    expect(last(), contains('battery saver on'));
     expect(last(), contains('keep-alive every 30 s'));
     phone.setLowPower(false);
     expect(phone.lowPower, isFalse);
     expect(last(), contains('keep-alive every 15 s'));
-    // Without a known network (desktop) it changes nothing.
+    // A desktop PC saves nothing, until its battery saver is on.
     final pc = _node('pc', NetworkKind.unknown);
     await pc.start();
     addTearDown(pc.shutdown);
+    expect(pc.savingBattery, isFalse);
     pc.setLowPower(true);
-    expect(last(), contains('no battery saving'));
+    expect(pc.savingBattery, isTrue);
+    expect(last(), contains('keep-alive every 30 s'));
+  });
+
+  test('battery or mains sets the saving', () async {
+    final laptop = _node('laptop', NetworkKind.unknown);
+    await laptop.start();
+    addTearDown(laptop.shutdown);
+    expect(laptop.savingBattery, isFalse);
+    // A laptop on battery saves as on Wi-Fi.
+    laptop.setPowerSource(PowerSource.battery);
+    expect(laptop.savingBattery, isTrue);
+    expect(laptop.batterySavingSummary, contains('on battery'));
+    expect(laptop.batterySavingSummary, contains('every 15 s'));
+    // A phone on mobile data that is charging saves nothing.
+    final phone = _node('phone2', NetworkKind.mobile);
+    await phone.start();
+    addTearDown(phone.shutdown);
+    expect(phone.savingBattery, isTrue);
+    phone.setPowerSource(PowerSource.mains);
+    expect(phone.savingBattery, isFalse);
+    expect(phone.batterySavingSummary, contains('no battery saving'));
+    // The battery saver wins over mains.
+    phone.setLowPower(true);
+    expect(phone.savingBattery, isTrue);
+  });
+
+  test('the power state is read at start from the hooks', () async {
+    final n = _node('n', NetworkKind.wifi, power: PowerSource.mains);
+    await n.start();
+    addTearDown(n.shutdown);
+    expect(n.powerSource, PowerSource.mains);
+    expect(n.savingBattery, isFalse);
+  });
+
+  test('idle network checks are less often while saving', () {
+    expect(IntercomCore.idleNetworkCheck(NetworkKind.unknown).inSeconds, 2);
+    expect(IntercomCore.idleNetworkCheck(NetworkKind.wifi).inSeconds, 6);
+    expect(IntercomCore.idleNetworkCheck(NetworkKind.mobile).inSeconds, 10);
+  });
+
+  group('Linux power state', () {
+    late Directory root;
+    setUp(() => root = Directory.systemTemp.createTempSync('power'));
+    tearDown(() => root.deleteSync(recursive: true));
+
+    void supply(String name, Map<String, String> files) {
+      final d = Directory('${root.path}/supply/$name')
+        ..createSync(recursive: true);
+      files.forEach((k, v) => File('${d.path}/$k').writeAsStringSync('$v\n'));
+    }
+
+    DesktopPower read() => linuxPower(
+      supplies: '${root.path}/supply',
+      profile: '${root.path}/profile',
+    );
+
+    test('no system battery: mains', () {
+      supply('hidpp_battery_0', {
+        'type': 'Battery',
+        'scope': 'Device',
+        'status': 'Discharging',
+      });
+      expect(read().source, PowerSource.mains);
+    });
+
+    test('laptop unplugged: battery', () {
+      supply('AC', {'type': 'Mains', 'online': '0'});
+      supply('BAT0', {'type': 'Battery', 'status': 'Discharging'});
+      expect(read().source, PowerSource.battery);
+    });
+
+    test('laptop plugged in: mains', () {
+      supply('AC', {'type': 'Mains', 'online': '1'});
+      supply('BAT0', {'type': 'Battery', 'status': 'Charging'});
+      expect(read().source, PowerSource.mains);
+    });
+
+    test('power saver profile', () {
+      File('${root.path}/profile').writeAsStringSync('low-power\n');
+      expect(read().lowPower, isTrue);
+      File('${root.path}/profile').writeAsStringSync('balanced\n');
+      expect(read().lowPower, isFalse);
+    });
   });
 
   test('a slower announcer stays online between its beacons', () {

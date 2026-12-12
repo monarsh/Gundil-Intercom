@@ -423,7 +423,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           'Addresses: ${addrs.isEmpty ? 'none' : addrs.join(', ')}\n'
           '${ignored.isEmpty ? '' : 'Not used (no internet, e.g. the carrier\'s VoLTE): ${ignored.join(', ')}\n'}'
           'TCP port: ${service.listenPort}\n'
-          'Discovery: ${service.discoveryRunning ? 'UDP $discoveryPort broadcast' : 'off'}',
+          'Discovery: ${service.discoveryRunning ? 'UDP $discoveryPort broadcast' : 'off'}\n'
+          'Battery: ${service.batterySavingSummary}',
         ),
         actions: [
           TextButton(

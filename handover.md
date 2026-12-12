@@ -1,7 +1,7 @@
 # Handover
 
 ## Current state
-- Version: 0.5.0-beta.1 (`VERSION`, `pubspec.yaml` 0.5.0-beta.1+46, `pubspec.lock`, `packages/intercom_core/pubspec.yaml`, `packages/intercom_core/lib/src/version.dart`).
+- Version: 0.5.0-beta.2 (`VERSION`, `pubspec.yaml` 0.5.0-beta.2+47, `pubspec.lock`, `packages/intercom_core/pubspec.yaml`, `packages/intercom_core/lib/src/version.dart`).
 - Branch: `main`.
 - Repository: `monarsh/Gundil-Intercom` (renamed from `monarsh/Gundil-New-Intercom` on 2026-12-10). GitHub redirects the old name.
 - Never create a new repository named `Gundil-New-Intercom`: apps 0.4.3 and older update from that name through the redirect.
@@ -22,6 +22,14 @@
 - Linux: AppImage (`tool/build_appimage.sh`), .deb (`tool/build_deb.sh`), tar.gz.
 - Android: APK per CPU and universal. minSdk 24 (Android 7, car head units).
 - Windows: Inno Setup installer and portable zip.
+
+## Battery saving (0.5.0-beta.2)
+- Engine: `intercom_core.dart`. Idle pace by network (`idlePing`, `idleRetry`, `idleAnnounce`, `idleNetworkCheck`).
+- Inputs: network kind, power saver (`lowPowerMode`), power source (`PowerSource`: battery, mains, unknown).
+- Mains: no saving. Laptop on battery (unknown network): Wi-Fi pace. Power saver: mobile pace, but LAN announcements stay at least at the Wi-Fi pace.
+- Power state is read at start, every 30 s, and when Android reports a change (`powerOrNetworkChanged`).
+- Android: `GundilApp.kt` (`lowPowerMode`, `powerSource`, receiver for Battery Saver and charger). Desktop: `power_state.dart` (Linux sysfs, Windows GetSystemPowerStatus).
+- The Android background service still holds a partial wake lock while it runs (needed for incoming calls). Not changed.
 
 ## Release channels
 - Every fix or change is a pre-release `X.Y.Z-beta.N` with tag `vX.Y.Z-beta.N` (user rule).
@@ -54,9 +62,10 @@
 - Release notes come from the version section in `releases.md` (renamed from `update.md` in 0.5.0-beta.1).
 
 ## Open tasks
-1. Published releases: `v0.4.1`, `v0.4.3` (production, before the pre-release rule). Next: `v0.5.0-beta.1`.
+1. Published: production `v0.4.1`, `v0.4.3`; pre-releases `v0.5.0-beta.1`, `v0.5.0-beta.2`.
 2. Production `v0.5.0`: wait until the user asks.
-3. Test on real devices: phone, tablet, car head unit (Android 7), Windows, Linux Mint/Ubuntu (.deb), AppImage.
+3. Test battery saving on a real Android phone (Battery Saver on/off, charger in/out) and a laptop.
+4. Test on real devices: phone, tablet, car head unit (Android 7), Windows, Linux Mint/Ubuntu (.deb), AppImage.
 
 No GitHub secrets or variables are needed. The user deleted `GUNDIL_RELEASE_KEY`.
 

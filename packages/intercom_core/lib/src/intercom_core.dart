@@ -61,15 +61,23 @@ enum IntercomEventKind {
 /// where every packet wakes the radio for seconds.
 enum NetworkKind { unknown, wifi, mobile }
 
+/// Where the device gets its power. On mains (charging, or a car head unit
+/// with the engine on) the engine saves nothing; on battery it saves.
+enum PowerSource { unknown, battery, mains }
+
 class PlatformHooks {
   const PlatformHooks();
 
   /// Wi-Fi or mobile data (phones); [NetworkKind.unknown]: no saving.
   Future<NetworkKind> networkKind() async => NetworkKind.unknown;
 
-  /// Whether the phone's power saver is on (iOS Low Power Mode): the idle
-  /// pace then follows mobile data. False elsewhere.
+  /// Whether the device's power saver is on (Android Battery Saver, iOS
+  /// Low Power Mode, Windows battery saver): the idle pace then follows
+  /// mobile data. False elsewhere.
   Future<bool> lowPowerMode() async => false;
+
+  /// Battery or mains; [PowerSource.unknown] when the device can't tell.
+  Future<PowerSource> powerSource() async => PowerSource.unknown;
 
   /// Asks for microphone permission. Returns true when allowed.
   Future<bool> requestMicrophone() async => true;
@@ -222,8 +230,20 @@ class IntercomCore {
   /// After a network change every link must answer within this long.
   static const Duration probeTimeout = Duration(seconds: 4);
 
-  /// How often the network interfaces are checked for changes.
+  /// How often the network interfaces are checked for changes...
   static const Duration networkCheckInterval = Duration(seconds: 2);
+
+  /// ...and how often while idle and saving battery (a network switch is
+  /// then noticed a little later; a call checks every 2 s again).
+  static Duration idleNetworkCheck(NetworkKind k) => switch (k) {
+    NetworkKind.wifi => const Duration(seconds: 6),
+    NetworkKind.mobile => const Duration(seconds: 10),
+    NetworkKind.unknown => networkCheckInterval,
+  };
+
+  /// How often the power state (battery saver, battery or mains) is read
+  /// again, for platforms that don't report changes.
+  static const Duration powerCheckInterval = Duration(seconds: 30);
 
   /// Incoming level (see [rmsLevel], 0..1 ≈ -60..0 dBFS) counted as voice.
   static const double speakingThreshold = 0.38;
@@ -283,30 +303,74 @@ class IntercomCore {
 
   bool _lowPower = false;
 
-  /// The phone's own power saver (iOS Low Power Mode) is on.
+  /// The device's power saver (Android Battery Saver, iOS Low Power Mode,
+  /// Windows battery saver) is on.
   bool get lowPower => _lowPower;
 
-  /// Sets the phone's power saver state: while on, idle links and retries
-  /// use the mobile-data pace, also on
-  /// Wi-Fi (LAN announcements stay as on Wi-Fi, so this intercom can still
-  /// be found). Calls start and ring as fast as ever.
+  /// Sets the power saver state: while on, idle links and retries use the
+  /// mobile-data pace, also on Wi-Fi and on a laptop (LAN announcements
+  /// stay as on Wi-Fi, so this intercom can still be found). Calls start
+  /// and ring as fast as ever.
   void setLowPower(bool on) {
     if (on == _lowPower) return;
     _lowPower = on;
     _paceChanged();
   }
 
-  /// The network whose idle pace applies: mobile data while the phone's
-  /// power saver is on (when it is on a known network).
-  NetworkKind get _paceKind => _lowPower && _netKind != NetworkKind.unknown
-      ? NetworkKind.mobile
-      : _netKind;
+  PowerSource _power = PowerSource.unknown;
+
+  /// Battery or mains, as the platform last told.
+  PowerSource get powerSource => _power;
+
+  /// Sets battery or mains. On mains nothing is saved (quickest discovery
+  /// and reconnects); a laptop on battery saves as on Wi-Fi.
+  void setPowerSource(PowerSource p) {
+    if (p == _power) return;
+    _power = p;
+    _paceChanged();
+  }
+
+  /// The network whose idle pace applies before the power saver: none on
+  /// mains, Wi-Fi for a device on battery that doesn't know its network
+  /// (a laptop), else the network.
+  NetworkKind get _baseKind {
+    if (_power == PowerSource.mains) return NetworkKind.unknown;
+    if (_netKind == NetworkKind.unknown && _power == PowerSource.battery) {
+      return NetworkKind.wifi;
+    }
+    return _netKind;
+  }
+
+  /// The idle pace: mobile data while the power saver is on.
+  NetworkKind get _paceKind => _lowPower ? NetworkKind.mobile : _baseKind;
+
+  /// The LAN announcement pace: the power saver doesn't slow it below the
+  /// Wi-Fi pace, so the device can still be found.
+  NetworkKind get _announceKind => _lowPower && _baseKind == NetworkKind.unknown
+      ? NetworkKind.wifi
+      : _baseKind;
+
+  /// Whether the engine saves battery while idle, and how (for the UI).
+  bool get savingBattery => _paceKind != NetworkKind.unknown;
+
+  /// A short description of the battery saving, e.g. "On Wi-Fi, on
+  /// battery: keep-alive every 15 s while idle".
+  String get batterySavingSummary {
+    final where = [
+      if (_netKind != NetworkKind.unknown)
+        _netKind == NetworkKind.wifi ? 'Wi-Fi' : 'mobile data',
+      if (_power == PowerSource.battery) 'on battery',
+      if (_power == PowerSource.mains) 'on mains power',
+      if (_lowPower) 'battery saver on',
+    ].join(', ');
+    final what = savingBattery
+        ? 'keep-alive every ${idlePing(_paceKind).inSeconds} s while idle'
+        : 'no battery saving';
+    return where.isEmpty ? what : '$where: $what';
+  }
 
   void _paceChanged() {
-    final k = _netKind;
-    log(
-      'On ${k.name}${_lowPower ? ' (low power mode)' : ''}: ${k == NetworkKind.unknown ? 'no battery saving' : 'saving battery while idle (keep-alive every ${idlePing(_paceKind).inSeconds} s)'}',
-    );
+    log('Battery: $batterySavingSummary');
     _applyAnnounce();
     for (final c in _links.values.toSet()) {
       if (!c.isClosed && c.verified) c.send(_hello());
@@ -317,13 +381,15 @@ class IntercomCore {
   /// while idle.
   void _applyAnnounce() {
     _discovery?.announceEvery = _idle
-        ? idleAnnounce(_netKind)
+        ? idleAnnounce(_announceKind)
         : const Duration(seconds: 2);
   }
 
   Timer? _housekeeping;
   Timer? _reconnect;
   Timer? _netWatch;
+  Timer? _powerWatch;
+  DateTime? _lastNetCheck;
   String? _netFingerprint;
   Set<String> _localAddresses = {};
   bool _netChecking = false;
@@ -615,8 +681,10 @@ class IntercomCore {
       changed();
     });
     _reconnect = Timer.periodic(reconnectInterval, (_) => _retrySavedDue());
-    _netWatch = Timer.periodic(networkCheckInterval, (_) => _checkNetwork());
+    _netWatch = Timer.periodic(networkCheckInterval, (_) => _netTick());
+    _powerWatch = Timer.periodic(powerCheckInterval, (_) => _checkPower());
     await _checkNetwork();
+    await _checkPower();
     _retrySaved();
     changed();
   }
@@ -672,9 +740,50 @@ class IntercomCore {
   /// Notices network switches (Wi-Fi ⇄ mobile data, another Wi-Fi, a VPN
   /// such as WireGuard, OpenVPN or Tailscale going up or down) by watching
   /// the device's IPv4 addresses.
+  /// The network check timer: every tick in a call or without saving, less
+  /// often while idle and saving battery.
+  void _netTick() {
+    final every = _idle ? idleNetworkCheck(_paceKind) : networkCheckInterval;
+    final last = _lastNetCheck;
+    // A little early, so the interval lands on a tick of the timer.
+    if (last != null &&
+        DateTime.now().difference(last) <
+            every - const Duration(milliseconds: 500)) {
+      return;
+    }
+    _checkNetwork();
+  }
+
+  bool _powerChecking = false;
+
+  /// Reads the power saver and battery or mains again.
+  Future<void> _checkPower() async {
+    if (_powerChecking || _shutDown) return;
+    _powerChecking = true;
+    try {
+      final low = await hooks.lowPowerMode();
+      final source = await hooks.powerSource();
+      if (_shutDown) return;
+      if (low != _lowPower || source != _power) {
+        _lowPower = low;
+        _power = source;
+        _paceChanged();
+      }
+    } catch (_) {
+      // The platform couldn't tell: keep what we have.
+    } finally {
+      _powerChecking = false;
+    }
+  }
+
+  /// The platform reports a power change (battery saver, plugged in or
+  /// out): read the power state now.
+  Future<void> powerChanged() => _checkPower();
+
   Future<void> _checkNetwork() async {
     if (_netChecking || _shutDown) return;
     _netChecking = true;
+    _lastNetCheck = DateTime.now();
     try {
       final ifaces = await usableInterfaces();
       final addresses = {
@@ -691,11 +800,7 @@ class IntercomCore {
       _localAddresses = addresses;
       try {
         final kind = await hooks.networkKind();
-        final low = await hooks.lowPowerMode();
-        if (!_shutDown) {
-          _lowPower = low;
-          setNetworkKind(kind);
-        }
+        if (!_shutDown) setNetworkKind(kind);
       } catch (_) {}
       if (!first && !_shutDown) networkChanged();
     } catch (e) {
@@ -976,6 +1081,7 @@ class IntercomCore {
     _housekeeping?.cancel();
     _reconnect?.cancel();
     _netWatch?.cancel();
+    _powerWatch?.cancel();
     await _discovery?.dispose();
     await hooks.releaseMulticastLock();
     for (final c in _allConnections.toList()) {

@@ -12,6 +12,7 @@ export 'src/intercom_core.dart';
 export 'src/models.dart';
 export 'src/native_audio_bindings.dart' show IntercomAudio, AudioException;
 export 'src/peer_connection.dart';
+export 'src/power_state.dart';
 export 'src/protocol.dart';
 export 'src/update/github_update.dart';
 export 'src/update/update_manager.dart';
